@@ -22,6 +22,9 @@
                     <a class="nav-link text-success-emphasis fw-bold px-0" href="index.html" aria-current="page">Home</a>
                     <a class="nav-link text-success-emphasis fw-bold px-0" href="events.html">Events</a>
                     <a class="nav-link text-success-emphasis fw-bold px-0" href="register.html">Register</a>
+                    <a class="nav-link text-success-emphasis fw-bold px-0" href="profile.html">Profile</a>
+                    <a class="nav-link text-success-emphasis fw-bold px-0" href="users.html">Users</a>
+                    <a class="nav-link text-success-emphasis fw-bold px-0" href="posts.html">Posts</a>
                     <a class="nav-link text-success-emphasis fw-bold px-0" href="javascript-tasks.html">JS Tasks</a>
                 </nav>
             </div>
@@ -130,10 +133,27 @@
                     </div>
                 </article>
             </section>
+            <section class="mb-5 p-4 border-start border-4 bg-warning bg-opacity-10 border-warning-subtle">
+                <h2 class="fw-bold fs-4 text-success-emphasis mb-3">JavaScript Practice 5</h2>
+                <p>
+                    Open the browser console (F12) to see every HTML tag of this page printed on load (Task 2).
+                    Use the buttons below to replace the page content (Task 3) and to change fonts, colors and the image (Task 4).
+                </p>
+                <div class="row g-4 align-items-center">
+                    <div class="col-12 col-lg-6">
+                        <button type="button" class="btn btn-success mb-2" onclick="changePageContent()">Change Page Content</button>
+                        <button type="button" class="btn btn-outline-success mb-2" onclick="changeStyles()">Change Styles</button>
+                    </div>
+                    <div class="col-12 col-lg-6 text-center">
+                        <img id="demoImage" class="img-fluid rounded-3 shadow" src="https://picsum.photos/id/1/640/400" alt="Demo picture for Task 4">
+                    </div>
+                </div>
+            </section>
         </main>
         <footer class="bg-success-subtle text-success-emphasis text-center py-4 mt-auto border-top border-success-subtle">
             <p class="mb-0">Campus Events</p>
             <p class="mb-0">Made by Talgat and Daulet</p>
         </footer>
+        <script src="assets/js/dom-tasks.js"></script>
     </body>
 </html>

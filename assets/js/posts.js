@@ -20,22 +20,22 @@ function showMessage(text, type) {
 function showPost(post) {
     postContainer.textContent = "";
 
-    const card = document.createElement("div");
-    card.className = "card border-0 shadow-sm";
+    const card = document.createElement("article");
+    card.className = "card rounded-0";
 
     const cardBody = document.createElement("div");
-    cardBody.className = "card-body";
+    cardBody.className = "card-body p-4";
 
     const postId = document.createElement("p");
     postId.className = "text-muted small mb-1";
     postId.textContent = "Post ID: " + post.id;
 
     const title = document.createElement("h2");
-    title.className = "card-title h4";
+    title.className = "fw-bold fs-4 mb-3";
     title.textContent = post.title;
 
     const text = document.createElement("p");
-    text.className = "card-text";
+    text.className = "mb-0";
     text.textContent = post.body;
 
     cardBody.appendChild(postId);
