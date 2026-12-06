@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home | Practice Task 5</title>
+
+    <!-- Bootstrap 5 (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom styles -->
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ================= Shared navbar ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">JS Practice 5</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="register.html">Registration</a></li>
+                <li class="nav-item"><a class="nav-link" href="users.html">Users</a></li>
+                <li class="nav-item"><a class="nav-link" href="posts.html">Posts</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= Page content ================= -->
+<!-- Task 3 replaces everything inside <main> through innerHTML -->
+<main class="container" id="mainContent">
+
+    <section class="hero mb-4">
+        <h1 class="page-title">Welcome to the JavaScript Practice Website</h1>
+        <p class="lead">
+            This small multi-page site was built for Practice Task No.5. It demonstrates form
+            validation, DOM inspection, dynamic content replacement, style changes at runtime,
+            data storage in <code>localStorage</code> and loading data from a REST API with
+            <code>fetch()</code>.
+        </p>
+        <p>
+            Use the navigation bar above to open the registration page, the users list that is
+            loaded from a public API, or the posts page with error handling. Open the browser
+            console (F12) to see the list of tags collected from this page on load.
+        </p>
+    </section>
+
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+            <h2>Interactive demonstrations</h2>
+            <p>
+                The two buttons below change this page while it is running - no page reload is
+                involved. The first one rewrites the whole content area, the second one restyles
+                the text and swaps the picture.
+            </p>
+
+            <!-- Task 3: function is called from the onclick attribute -->
+            <button class="btn btn-primary me-2 mb-2" onclick="changePageContent()">
+                Change Page Content
+            </button>
+
+            <!-- Task 4: change fonts, colors and the image -->
+            <button class="btn btn-outline-primary mb-2" onclick="changeStyles()">
+                Change Styles
+            </button>
+        </div>
+
+        <div class="col-lg-6 text-center">
+            <!-- This image is replaced by changeStyles() -->
+            <img id="demoImage" class="demo-image"
+                 src="https://picsum.photos/id/180/640/400"
+                 alt="Workspace with a laptop">
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="card-title h5">Registration</h3>
+                    <p class="card-text">A form validated entirely in JavaScript, with the profile
+                        stored in <code>localStorage</code>.</p>
+                    <a class="btn btn-sm btn-dark" href="register.html">Open page</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="card-title h5">Users</h3>
+                    <p class="card-text">User cards requested from
+                        <code>jsonplaceholder.typicode.com</code> with <code>async/await</code>.</p>
+                    <a class="btn btn-sm btn-dark" href="users.html">Open page</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="card-title h5">Posts</h3>
+                    <p class="card-text">Search one post by its ID with <code>try...catch</code>
+                        error handling and a save option.</p>
+                    <a class="btn btn-sm btn-dark" href="posts.html">Open page</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container">Practice Task No.5 &mdash; HTML, CSS, Bootstrap 5 and vanilla JavaScript.</div>
+</footer>
+
+<!-- Bootstrap JS bundle (needed for the responsive navbar) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Page script: Tasks 2, 3 and 4 -->
+<script src="js/index.js"></script>
+</body>
+</html>
