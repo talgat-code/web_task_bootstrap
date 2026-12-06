@@ -45,7 +45,26 @@ function showPost(post) {
     postContainer.appendChild(card);
 }
 
+function showSpinner() {
+    postContainer.textContent = "";
+
+    const spinner = document.createElement("div");
+    spinner.className = "spinner-border text-success";
+    spinner.setAttribute("role", "status");
+
+    const label = document.createElement("span");
+    label.className = "visually-hidden";
+    label.textContent = "Loading...";
+
+    spinner.appendChild(label);
+    postContainer.appendChild(spinner);
+}
+
 async function findPost() {
+    if (findPostBtn.disabled) {
+        return;
+    }
+
     currentPost = null;
     savePostBtn.disabled = true;
 
@@ -68,7 +87,7 @@ async function findPost() {
     }
 
     findPostBtn.disabled = true;
-    postContainer.textContent = "Loading post...";
+    showSpinner();
 
     try {
         const response = await fetch("https://jsonplaceholder.typicode.com/posts/" + id);
@@ -104,7 +123,13 @@ function savePost() {
 
     localStorage.setItem("savedPost", JSON.stringify(currentPost));
 
+    const oldNote = document.getElementById("saveNote");
+    if (oldNote !== null) {
+        oldNote.remove();
+    }
+
     const note = document.createElement("div");
+    note.id = "saveNote";
     note.className = "alert alert-success mt-3 mb-0";
     note.textContent = "Post " + currentPost.id + " was saved in localStorage.";
 

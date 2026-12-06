@@ -2,9 +2,24 @@
 const loadUsersBtn = document.getElementById("loadUsersBtn");
 const usersContainer = document.getElementById("usersContainer");
 
+function showSpinner() {
+    usersContainer.textContent = "";
+
+    const spinner = document.createElement("div");
+    spinner.className = "spinner-border text-success";
+    spinner.setAttribute("role", "status");
+
+    const label = document.createElement("span");
+    label.className = "visually-hidden";
+    label.textContent = "Loading...";
+
+    spinner.appendChild(label);
+    usersContainer.appendChild(spinner);
+}
+
 async function loadUsers() {
     loadUsersBtn.disabled = true;
-    usersContainer.textContent = "Loading users...";
+    showSpinner();
 
     try {
         const response = await fetch("https://jsonplaceholder.typicode.com/users");
@@ -34,9 +49,21 @@ async function loadUsers() {
             const cardBody = document.createElement("div");
             cardBody.className = "card-body p-4";
 
+            const header = document.createElement("div");
+            header.className = "d-flex align-items-center gap-3 mb-3";
+
+            const avatar = document.createElement("span");
+            avatar.className = "d-flex align-items-center justify-content-center bg-success text-white rounded-circle fw-bold fs-5 flex-shrink-0";
+            avatar.style.width = "48px";
+            avatar.style.height = "48px";
+            avatar.textContent = user.name.charAt(0).toUpperCase();
+
             const name = document.createElement("h2");
-            name.className = "fw-bold fs-5 mb-2";
+            name.className = "fw-bold fs-5 mb-0";
             name.textContent = user.name;
+
+            header.appendChild(avatar);
+            header.appendChild(name);
 
             const username = document.createElement("h3");
             username.className = "fs-6 text-muted mb-3";
@@ -46,7 +73,7 @@ async function loadUsers() {
             email.className = "mb-0";
             email.textContent = user.email;
 
-            cardBody.appendChild(name);
+            cardBody.appendChild(header);
             cardBody.appendChild(username);
             cardBody.appendChild(email);
             card.appendChild(cardBody);

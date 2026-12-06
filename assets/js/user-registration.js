@@ -16,6 +16,9 @@ const photoError = document.getElementById("photoError");
 const aboutMeError = document.getElementById("aboutMeError");
 
 const wordCount = document.getElementById("wordCount");
+const photoPreview = document.getElementById("photoPreview");
+
+let photoUrl = null;
 
 function countWords(text) {
     const words = text.trim().split(/\s+/);
@@ -32,7 +35,18 @@ function calculateAge(yearOfBirth) {
     return currentYear - yearOfBirth;
 }
 
+function setError(input, errorSpan, message) {
+    input.classList.add("is-invalid");
+    errorSpan.textContent = message;
+}
+
 function clearErrors() {
+    const inputs = [usernameInput, passwordInput, confirmPasswordInput, yearOfBirthInput, photoInput, aboutMeInput];
+
+    for (const input of inputs) {
+        input.classList.remove("is-invalid");
+    }
+
     usernameError.textContent = "";
     passwordError.textContent = "";
     confirmPasswordError.textContent = "";
@@ -55,38 +69,41 @@ function validateForm() {
     const aboutMe = aboutMeInput.value;
 
     if (username.length < 2) {
-        usernameError.textContent = "Username must be at least 2 characters";
+        setError(usernameInput, usernameError, "Username must be at least 2 characters");
         isValid = false;
     }
 
     if (password === "") {
-        passwordError.textContent = "Please enter a password";
+        setError(passwordInput, passwordError, "Please enter a password");
         isValid = false;
     }
 
     if (confirmPassword === "" || password !== confirmPassword) {
-        confirmPasswordError.textContent = "Passwords do not match";
+        setError(confirmPasswordInput, confirmPasswordError, "Passwords do not match");
         isValid = false;
     }
 
     if (yearValue === "" || !Number.isInteger(yearOfBirth)) {
-        yearOfBirthError.textContent = "Please enter a valid year of birth";
+        setError(yearOfBirthInput, yearOfBirthError, "Please enter a valid year of birth");
         isValid = false;
     } else if (yearOfBirth < 1900 || yearOfBirth > currentYear) {
-        yearOfBirthError.textContent = "Year of birth must be between 1900 and " + currentYear;
+        setError(yearOfBirthInput, yearOfBirthError, "Year of birth must be between 1900 and " + currentYear);
         isValid = false;
     } else if (calculateAge(yearOfBirth) <= 18) {
-        yearOfBirthError.textContent = "You must be over 18 years old";
+        setError(yearOfBirthInput, yearOfBirthError, "You must be over 18 years old");
         isValid = false;
     }
 
     if (photoInput.files.length === 0) {
-        photoError.textContent = "Please upload a photo";
+        setError(photoInput, photoError, "Please upload a photo");
+        isValid = false;
+    } else if (!photoInput.files[0].type.startsWith("image/")) {
+        setError(photoInput, photoError, "Please choose an image file");
         isValid = false;
     }
 
     if (countWords(aboutMe) < 30) {
-        aboutMeError.textContent = "Information must be at least 30 words long";
+        setError(aboutMeInput, aboutMeError, "Information must be at least 30 words long");
         isValid = false;
     }
 
@@ -97,59 +114,81 @@ aboutMeInput.addEventListener("input", function () {
     wordCount.textContent = countWords(aboutMeInput.value);
 });
 
+photoInput.addEventListener("change", function () {
+    if (photoUrl !== null) {
+        URL.revokeObjectURL(photoUrl);
+        photoUrl = null;
+    }
+
+    photoInput.classList.remove("is-invalid");
+    photoError.textContent = "";
+
+    if (photoInput.files.length === 0) {
+        photoPreview.classList.add("d-none");
+        return;
+    }
+
+    const file = photoInput.files[0];
+
+    if (!file.type.startsWith("image/")) {
+        setError(photoInput, photoError, "Please choose an image file");
+        photoPreview.classList.add("d-none");
+        return;
+    }
+
+    photoUrl = URL.createObjectURL(file);
+    photoPreview.src = photoUrl;
+    photoPreview.classList.remove("d-none");
+});
+
 // Task 5
-const profileOutput = document.getElementById("profileOutput");
+const profileMessage = document.getElementById("profileMessage");
+const profileCard = document.getElementById("profileCard");
+const profileAvatar = document.getElementById("profileAvatar");
+const profileUsername = document.getElementById("profileUsername");
+const profileYear = document.getElementById("profileYear");
+const profileAge = document.getElementById("profileAge");
+const profileAbout = document.getElementById("profileAbout");
+
 const showProfileBtn = document.getElementById("showProfileBtn");
 const clearProfileBtn = document.getElementById("clearProfileBtn");
 
 function showMessage(text, type) {
-    profileOutput.textContent = "";
+    profileMessage.textContent = "";
 
     const message = document.createElement("div");
     message.className = "alert alert-" + type + " mb-0";
     message.textContent = text;
 
-    profileOutput.appendChild(message);
+    profileMessage.appendChild(message);
 }
 
 function showProfile() {
     const savedData = localStorage.getItem("userData");
 
     if (savedData === null) {
+        profileCard.classList.add("d-none");
         showMessage("No saved user data was found.", "warning");
         return;
     }
 
     const userData = JSON.parse(savedData);
 
-    profileOutput.textContent = "";
+    profileMessage.textContent = "";
+    profileAvatar.textContent = userData.username.charAt(0).toUpperCase();
+    profileUsername.textContent = userData.username;
+    profileYear.textContent = userData.yearOfBirth;
+    profileAge.textContent = calculateAge(userData.yearOfBirth);
+    profileAbout.textContent = userData.aboutMe;
 
-    const profileBox = document.createElement("div");
-    profileBox.className = "p-4 border-start border-4 bg-warning bg-opacity-10 border-warning-subtle";
-
-    const usernameLine = document.createElement("p");
-    usernameLine.className = "mb-1";
-    usernameLine.textContent = "Username: " + userData.username;
-
-    const yearLine = document.createElement("p");
-    yearLine.className = "mb-1";
-    yearLine.textContent = "Year of birth: " + userData.yearOfBirth;
-
-    const ageLine = document.createElement("p");
-    ageLine.className = "mb-1";
-    ageLine.textContent = "Age: " + calculateAge(userData.yearOfBirth);
-
-    const aboutLine = document.createElement("p");
-    aboutLine.className = "mb-0";
-    aboutLine.textContent = "About: " + userData.aboutMe;
-
-    profileBox.append(usernameLine, yearLine, ageLine, aboutLine);
-    profileOutput.appendChild(profileBox);
+    profileCard.classList.remove("d-none");
 }
 
 function clearProfile() {
     localStorage.removeItem("userData");
+    profileCard.classList.add("d-none");
     showMessage("The profile was removed from localStorage.", "info");
+    updateHeader();
 }
 
 showProfileBtn.addEventListener("click", showProfile);
@@ -173,6 +212,15 @@ form.addEventListener("submit", function (event) {
     };
 
     localStorage.setItem("userData", JSON.stringify(userData));
-
+    updateHeader();
     showMessage("The profile was saved. Press \"Show Profile\" to see it.", "success");
+
+    form.reset();
+    wordCount.textContent = "0";
+    photoPreview.classList.add("d-none");
+
+    if (photoUrl !== null) {
+        URL.revokeObjectURL(photoUrl);
+        photoUrl = null;
+    }
 });
