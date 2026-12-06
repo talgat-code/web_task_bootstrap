@@ -26,6 +26,8 @@
                     <a class="nav-link text-success-emphasis fw-bold px-0" href="users.html">Users</a>
                     <a class="nav-link text-success-emphasis fw-bold px-0" href="posts.html">Posts</a>
                     <a class="nav-link text-success-emphasis fw-bold px-0" href="javascript-tasks.html">JS Tasks</a>
+                    <a class="nav-link text-success-emphasis fw-bold px-0" href="dom-tasks.html">DOM Tasks</a>
+                    <a class="btn btn-success btn-sm align-self-center" id="accountLink" href="profile.html">Create Account</a>
                 </nav>
             </div>
         </header>
@@ -35,7 +37,7 @@
                 <p class="mb-0">Create a user account. The form is checked with JavaScript, and the profile is saved in your browser with localStorage.</p>
             </section>
             <section class="row align-items-start mb-5 g-4">
-                <div class="col-12 col-lg-8">
+                <div class="col-12 col-lg-7">
                     <!-- Task 1 -->
                     <form id="registerForm" class="card card-body p-4" novalidate>
                         <legend class="float-none fs-5 fw-bold mb-3">Registration</legend>
@@ -58,24 +60,36 @@
 
                         <label for="photo" class="form-label">User photo</label>
                         <input type="file" id="photo" class="form-control" accept="image/*">
-                        <span id="photoError" class="text-danger small d-block mb-3"></span>
+                        <span id="photoError" class="text-danger small d-block"></span>
+                        <img id="photoPreview" class="img-thumbnail mt-2 d-none" alt="Selected photo preview" style="max-height: 160px;">
 
-                        <label for="aboutMe" class="form-label">About me (at least 30 words)</label>
+                        <label for="aboutMe" class="form-label mt-3">About me (at least 30 words)</label>
                         <textarea id="aboutMe" rows="5" class="form-control" placeholder="Write a short text about yourself..."></textarea>
-                        <div class="form-text">Words entered: <span id="wordCount">0</span></div>
+                        <div class="form-text"><span id="wordCount">0</span> / 30 words</div>
                         <span id="aboutMeError" class="text-danger small d-block mb-3"></span>
 
                         <button type="submit" class="btn btn-success align-self-start">Register</button>
                     </form>
                 </div>
-                <div class="col-12 col-lg-4">
+                <div class="col-12 col-lg-5">
                     <!-- Task 5 -->
                     <aside class="p-4 border-top border-4 bg-warning bg-opacity-10 border-warning-subtle">
                         <h2 class="fw-bold fs-4 text-success-emphasis mb-3">Saved profile</h2>
                         <p>After a successful registration the data is stored in the browser, so it stays after a page reload.</p>
-                        <button type="button" id="showProfileBtn" class="btn btn-success mb-2">Show Profile</button>
-                        <button type="button" id="clearProfileBtn" class="btn btn-outline-success mb-2">Clear Profile</button>
-                        <div id="profileOutput" class="mt-3"></div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" id="showProfileBtn" class="btn btn-success">Show Profile</button>
+                            <button type="button" id="clearProfileBtn" class="btn btn-outline-success">Clear Profile</button>
+                        </div>
+                        <div id="profileMessage"></div>
+                        <div id="profileCard" class="card card-body d-none">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span id="profileAvatar" class="d-flex align-items-center justify-content-center bg-success text-white rounded-circle fw-bold fs-4" style="width: 56px; height: 56px;"></span>
+                                <h3 id="profileUsername" class="fw-bold fs-5 mb-0"></h3>
+                            </div>
+                            <p class="mb-1"><strong>Year of birth:</strong> <span id="profileYear"></span></p>
+                            <p class="mb-1"><strong>Age:</strong> <span id="profileAge"></span></p>
+                            <p class="mb-0"><strong>About:</strong> <span id="profileAbout"></span></p>
+                        </div>
                     </aside>
                 </div>
             </section>
@@ -84,6 +98,7 @@
             <p class="mb-0">Campus Events</p>
             <p class="mb-0">Made by Talgat and Daulet</p>
         </footer>
+        <script src="assets/js/header.js"></script>
         <script src="assets/js/user-registration.js"></script>
     </body>
 </html>
