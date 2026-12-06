@@ -103,16 +103,13 @@ function showArrayResults() {
         }
         sum = sum + numbers[i];
     }
-    // for (let i = 0; i < numbers.length; i++) {
-    //     if (numbers[i] < numbers[i + 1]) (
-    //         numbers[i + 1] = numbers[i];
-    //     );
+
     numbers.sort();
     console.log(numbers);
 
+    const average = sum / numbers.length;
+    alert("Maximum: " + max + "\nMinimum: " + min + "\nAverage: " + average);
 }
-const average = sum / numbers.length;
-alert("Maximum: " + max + "\nMinimum: " + min + "\nAverage: " + average);
 
 
 // Task 8. Finds unique words in the text, sorts them and shows the list.

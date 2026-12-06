@@ -1,146 +1,137 @@
-/* ===================================================================
-   posts.js - Posts page script (Task 7)
-   Loads one post by its ID, handles errors with try...catch and
-   stores the selected post in localStorage.
-   =================================================================== */
+// Task 7
+const postIdInput = document.getElementById("postId");
+const findPostBtn = document.getElementById("findPostBtn");
+const savePostBtn = document.getElementById("savePostBtn");
+const showSavedPostBtn = document.getElementById("showSavedPostBtn");
+const postContainer = document.getElementById("postContainer");
 
-const POSTS_URL = 'https://jsonplaceholder.typicode.com/posts';
-const SAVED_POST_KEY = 'savedPost';
-
-const postIdInput = document.getElementById('postId');
-const findPostBtn = document.getElementById('findPostBtn');
-const showSavedPostBtn = document.getElementById('showSavedPostBtn');
-const postContainer = document.getElementById('postContainer');
-
-// The post that is shown at the moment; the Save button stores this one.
 let currentPost = null;
 
-/* Escapes API text before it is inserted with innerHTML. */
-function escapeHtml(text) {
-    return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+function showMessage(text, type) {
+    postContainer.textContent = "";
+
+    const message = document.createElement("div");
+    message.className = "alert alert-" + type + " mb-0";
+    message.textContent = text;
+
+    postContainer.appendChild(message);
 }
 
-/* Shows a red alert with an error message. */
-function showError(message) {
-    currentPost = null;
-    postContainer.innerHTML =
-        '<div class="alert alert-danger mb-0">' + escapeHtml(message) + '</div>';
+function showPost(post) {
+    postContainer.textContent = "";
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const cardBody = document.createElement("div");
+    cardBody.className = "card-body";
+
+    const postId = document.createElement("p");
+    postId.className = "text-muted small mb-1";
+    postId.textContent = "Post ID: " + post.id;
+
+    const title = document.createElement("h2");
+    title.className = "card-title h4";
+    title.textContent = post.title;
+
+    const text = document.createElement("p");
+    text.className = "card-text";
+    text.textContent = post.body;
+
+    cardBody.appendChild(postId);
+    cardBody.appendChild(title);
+    cardBody.appendChild(text);
+    card.appendChild(cardBody);
+    postContainer.appendChild(card);
 }
 
-/* Shows one post inside a card.
-   withSaveButton = false is used for the post read back from storage. */
-function showPost(post, withSaveButton) {
-    const saveButton = withSaveButton
-        ? '<button class="btn btn-sm btn-success" id="savePostBtn">Save Post</button>'
-        : '<span class="badge text-bg-secondary">loaded from localStorage</span>';
-
-    postContainer.innerHTML = `
-        <div class="card">
-            <div class="card-body">
-                <p class="text-muted small mb-1">Post ID: ${escapeHtml(post.id)}</p>
-                <h2 class="card-title h4">${escapeHtml(post.title)}</h2>
-                <p class="card-text">${escapeHtml(post.body)}</p>
-                ${saveButton}
-            </div>
-        </div>
-    `;
-
-    // The Save button exists only after a successful request.
-    if (withSaveButton) {
-        document.getElementById('savePostBtn').addEventListener('click', savePost);
-    }
-}
-
-/* -------------------------------------------------------------------
-   Request a single post from the REST API.
-   ------------------------------------------------------------------- */
 async function findPost() {
+    currentPost = null;
+    savePostBtn.disabled = true;
+
     const value = postIdInput.value.trim();
-
-    // Validation of the input field
-    if (value === '') {
-        showError('Please enter a post ID');
-        return;
-    }
-
     const id = Number(value);
-    if (Number.isNaN(id) || id < 1 || id > 100) {
-        showError('ID must be between 1 and 100');
+
+    if (value === "") {
+        showMessage("Please enter a post ID", "danger");
         return;
     }
 
-    postContainer.innerHTML = '<p class="fs-5 text-muted">Loading post...</p>';
+    if (!Number.isInteger(id)) {
+        showMessage("Post ID must be a whole number", "danger");
+        return;
+    }
+
+    if (id < 1 || id > 100) {
+        showMessage("ID must be between 1 and 100", "danger");
+        return;
+    }
+
     findPostBtn.disabled = true;
+    postContainer.textContent = "Loading post...";
 
     try {
-        const response = await fetch(`${POSTS_URL}/${id}`);
+        const response = await fetch("https://jsonplaceholder.typicode.com/posts/" + id);
 
-        // The server answered, but not with a success status.
+        if (response.status === 404) {
+            throw new Error("The requested post does not exist");
+        }
+
         if (!response.ok) {
-            throw new Error('Post could not be loaded');
+            throw new Error("Post could not be loaded");
         }
 
         const post = await response.json();
 
-        // The API answers with an empty object for a post that does not exist.
-        if (!post || !post.id) {
-            throw new Error('The requested post does not exist');
-        }
-
         currentPost = post;
-        showPost(post, true);
+        showPost(post);
+        savePostBtn.disabled = false;
     } catch (error) {
-        // Network failure, bad status or missing post all end up here.
-        showError(error.message);
+        if (error instanceof TypeError) {
+            showMessage("Network error. Check your internet connection.", "danger");
+        } else {
+            showMessage(error.message, "danger");
+        }
     } finally {
         findPostBtn.disabled = false;
     }
 }
 
-/* -------------------------------------------------------------------
-   Save the post that is displayed into localStorage.
-   ------------------------------------------------------------------- */
 function savePost() {
     if (currentPost === null) {
-        showError('There is no post to save');
         return;
     }
 
-    localStorage.setItem(SAVED_POST_KEY, JSON.stringify(currentPost));
+    localStorage.setItem("savedPost", JSON.stringify(currentPost));
 
-    // A short confirmation under the card.
-    const note = document.createElement('div');
-    note.className = 'alert alert-success mt-3 mb-0';
-    note.textContent = 'Post ' + currentPost.id + ' was saved in localStorage.';
+    const note = document.createElement("div");
+    note.className = "alert alert-success mt-3 mb-0";
+    note.textContent = "Post " + currentPost.id + " was saved in localStorage.";
+
     postContainer.appendChild(note);
 }
 
-/* -------------------------------------------------------------------
-   Read the saved post back, also after a page reload.
-   ------------------------------------------------------------------- */
 function showSavedPost() {
-    const stored = localStorage.getItem(SAVED_POST_KEY);
+    currentPost = null;
+    savePostBtn.disabled = true;
 
-    if (stored === null) {
-        postContainer.innerHTML =
-            '<div class="alert alert-warning mb-0">No saved post found.</div>';
+    const savedPost = localStorage.getItem("savedPost");
+
+    if (savedPost === null) {
+        showMessage("No saved post found.", "warning");
         return;
     }
 
-    const post = JSON.parse(stored);
-    showPost(post, false);
+    const post = JSON.parse(savedPost);
+    showPost(post);
 }
 
-findPostBtn.addEventListener('click', findPost);
-showSavedPostBtn.addEventListener('click', showSavedPost);
+findPostBtn.addEventListener("click", findPost);
+savePostBtn.addEventListener("click", savePost);
+showSavedPostBtn.addEventListener("click", showSavedPost);
 
-// Enter in the input field also starts the search.
-postIdInput.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
+postIdInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
         findPost();
     }
 });
