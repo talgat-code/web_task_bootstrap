@@ -14,8 +14,8 @@ function changePageContent() {
     const main = document.getElementById("mainContent");
 
     main.innerHTML = `
-        <section class="hero mb-4">
-            <h1 class="page-title">The page content has been replaced</h1>
+        <section class="bg-white rounded-3 shadow-sm p-4 p-md-5 mb-4">
+            <h1 class="fw-bold">The page content has been replaced</h1>
             <p class="lead">
                 This heading, these paragraphs and the picture below did not exist a moment ago.
                 They were created by the function <code>changePageContent()</code>, which assigned
@@ -39,7 +39,7 @@ function changePageContent() {
                 <button class="btn btn-outline-primary" onclick="changeStyles()">Change Styles</button>
             </div>
             <div class="col-lg-6 text-center">
-                <img id="demoImage" class="demo-image"
+                <img id="demoImage" class="img-fluid rounded-3 shadow"
                      src="https://picsum.photos/id/1/640/400"
                      alt="New picture inserted by JavaScript">
             </div>

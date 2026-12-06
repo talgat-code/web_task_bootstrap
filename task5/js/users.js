@@ -29,7 +29,7 @@ async function loadUsers() {
             column.className = "col-md-6 col-lg-4";
 
             const card = document.createElement("div");
-            card.className = "card h-100";
+            card.className = "card h-100 border-0 shadow-sm";
 
             const cardBody = document.createElement("div");
             cardBody.className = "card-body";

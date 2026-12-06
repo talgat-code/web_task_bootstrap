@@ -8,9 +8,8 @@
     <!-- Bootstrap 5 (CDN) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Custom styles -->
-    <link href="css/style.css" rel="stylesheet">
 </head>
-<body>
+<body class="bg-light">
 
 <!-- ================= Shared navbar ================= -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -33,10 +32,10 @@
 
 <!-- ================= Page content ================= -->
 <!-- Task 3 replaces everything inside <main> through innerHTML -->
-<main class="container" id="mainContent">
+<main class="container py-4" id="mainContent">
 
-    <section class="hero mb-4">
-        <h1 class="page-title">Welcome to the JavaScript Practice Website</h1>
+    <section class="bg-white rounded-3 shadow-sm p-4 p-md-5 mb-4">
+        <h1 class="fw-bold">Welcome to the JavaScript Practice Website</h1>
         <p class="lead">
             This small multi-page site was built for Practice Task No.5. It demonstrates form
             validation, DOM inspection, dynamic content replacement, style changes at runtime,
@@ -72,7 +71,7 @@
 
         <div class="col-lg-6 text-center">
             <!-- This image is replaced by changeStyles() -->
-            <img id="demoImage" class="demo-image"
+            <img id="demoImage" class="img-fluid rounded-3 shadow"
                  src="https://picsum.photos/id/180/640/400"
                  alt="Workspace with a laptop">
         </div>
@@ -82,7 +81,7 @@
 
     <div class="row g-4">
         <div class="col-md-4">
-            <div class="card h-100">
+            <div class="card h-100 border-0 shadow-sm">
                 <div class="card-body">
                     <h3 class="card-title h5">Registration</h3>
                     <p class="card-text">A form validated entirely in JavaScript, with the profile
@@ -92,7 +91,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100">
+            <div class="card h-100 border-0 shadow-sm">
                 <div class="card-body">
                     <h3 class="card-title h5">Users</h3>
                     <p class="card-text">User cards requested from
@@ -102,7 +101,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100">
+            <div class="card h-100 border-0 shadow-sm">
                 <div class="card-body">
                     <h3 class="card-title h5">Posts</h3>
                     <p class="card-text">Search one post by its ID with <code>try...catch</code>
@@ -115,7 +114,7 @@
 
 </main>
 
-<footer class="site-footer">
+<footer class="border-top py-3 text-muted small">
     <div class="container">Practice Task No.5 &mdash; HTML, CSS, Bootstrap 5 and vanilla JavaScript.</div>
 </footer>
 

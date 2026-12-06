@@ -121,7 +121,7 @@ function showProfile() {
     profileOutput.textContent = "";
 
     const profileBox = document.createElement("div");
-    profileBox.className = "profile-box";
+    profileBox.className = "bg-white border-start border-4 border-primary rounded p-3";
 
     const usernameLine = document.createElement("p");
     usernameLine.className = "mb-1";
