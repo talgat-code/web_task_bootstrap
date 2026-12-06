@@ -13,30 +13,52 @@
             Skip to content
         </a>
         <header class="bg-white border-bottom">
-            <div class="container px-lg-5 py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <a class="d-flex align-items-center gap-2 text-success-emphasis text-decoration-none" href="index.html">
-                    <img src="assets/images/logo.png" alt="Campus Events logo" width="42" height="42">
-                    <span class="fs-4 fw-bold">Campus Events</span>
-                </a>
-                <nav class="nav gap-4" aria-label="Main navigation">
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="index.html">Home</a>
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="events.html">Events</a>
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="register.html">Register</a>
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="profile.html">Profile</a>
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="users.html">Users</a>
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="posts.html">Posts</a>
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="javascript-tasks.html" aria-current="page">JS Tasks</a>
-                    <a class="nav-link text-success-emphasis fw-bold px-0" href="dom-tasks.html">DOM Tasks</a>
-                    <a class="btn btn-success btn-sm align-self-center" id="accountLink" href="profile.html">Create Account</a>
-                </nav>
-            </div>
+            <nav class="navbar navbar-expand-lg py-3" aria-label="Main navigation">
+                <div class="container px-lg-5">
+                    <a class="navbar-brand d-flex align-items-center gap-2 text-success-emphasis" href="index.html">
+                        <img src="assets/images/logo.png" alt="Campus Events logo" width="42" height="42">
+                        <span class="fs-4 fw-bold">Campus Events</span>
+                    </a>
+                    <button class="navbar-toggler border-success-subtle" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link text-success-emphasis fw-bold" href="index.html">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-success-emphasis fw-bold" href="events.html">Events</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-success-emphasis fw-bold" href="register.html">Register</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-success-emphasis fw-bold" href="#" id="communityMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Community</a>
+                                <ul class="dropdown-menu border-success-subtle" aria-labelledby="communityMenu">
+                                    <li><a class="dropdown-item" href="users.html">Users</a></li>
+                                    <li><a class="dropdown-item" href="posts.html">Posts</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-success-emphasis fw-bold" href="javascript-tasks.html" aria-current="page">JS Tasks</a>
+                            </li>
+                            <li class="nav-item mt-2 mt-lg-0">
+                                <a class="btn btn-success btn-sm" id="accountLink" href="profile.html">Create Account</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
         </header>
         <main class="container flex-grow-1 px-lg-5 py-4" id="main-content">
             <section class="mb-5 p-4 border-start border-4 bg-warning bg-opacity-10 border-warning-subtle">
                 <h1 class="fw-bold text-success-emphasis mb-3">JavaScript Tasks</h1>
-                <p class="mb-0">Practice Task 4. Fill in the fields, press the button and see the result of each program. You can enter decimals with a dot or a comma.</p>
+                <p class="mb-0">Practice Task &#8470;4 covers the basics of JavaScript, Practice Task &#8470;5 covers work with the DOM. Fill in the fields, press the button and see the result of each program. You can enter decimals with a dot or a comma.</p>
             </section>
-            <section class="mb-5">
+            <section class="mb-5" id="practice4">
+                <h2 class="fw-bold fs-3 text-success-emphasis mb-1">Practice Task &#8470;4</h2>
+                <p class="text-muted mb-4">JavaScript basics: variables, conditions, loops and arrays.</p>
                 <div class="row g-4">
 
                     <!-- Task 1 -->
@@ -172,13 +194,71 @@
 
                 </div>
             </section>
+            <section class="mb-5" id="practice5">
+                <h2 class="fw-bold fs-3 text-success-emphasis mb-1">Practice Task &#8470;5</h2>
+                <p class="text-muted mb-4">DOM operations: reading tags, replacing the page content and changing styles.</p>
+                <div class="row g-4">
+
+                    <!-- Task 2 -->
+                    <div class="col-12 col-lg-4">
+                        <article class="card h-100 rounded-0">
+                            <div class="card-body p-4">
+                                <span class="d-block fs-3 fw-bold mb-2 text-success">2</span>
+                                <h3 class="fw-bold fs-5 mb-3">Show All Tags</h3>
+                                <p>Read every HTML tag on this page and print the tag name and its text in the console (F12).</p>
+                                <button type="button" class="btn btn-success" onclick="showAllTags()">Show All Tags</button>
+                                <p id="tagCount" class="mt-3 mb-0 fw-bold" aria-live="polite"></p>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Task 3 -->
+                    <div class="col-12 col-lg-4">
+                        <article class="card h-100 rounded-0">
+                            <div class="card-body p-4">
+                                <span class="d-block fs-3 fw-bold mb-2 text-success">3</span>
+                                <h3 class="fw-bold fs-5 mb-3">Change Page Content</h3>
+                                <p>Replace the whole content of the page with new HTML using the innerHTML property. Press Restore Page to bring every task back.</p>
+                                <button type="button" class="btn btn-success" onclick="changePageContent()">Change Page Content</button>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Task 4 -->
+                    <div class="col-12 col-lg-4">
+                        <article class="card h-100 rounded-0">
+                            <div class="card-body p-4">
+                                <span class="d-block fs-3 fw-bold mb-2 text-success">4</span>
+                                <h3 class="fw-bold fs-5 mb-3">Change Styles</h3>
+                                <p>Change the font, the heading color and the image with JavaScript, then reset them.</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-success" onclick="changeFont()">Change Font</button>
+                                    <button type="button" class="btn btn-success" onclick="changeColor()">Change Color</button>
+                                    <button type="button" class="btn btn-success" onclick="changeImage()">Change Image</button>
+                                    <button type="button" class="btn btn-outline-success" onclick="resetStyles()">Reset Styles</button>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                </div>
+                <div class="mt-5">
+                    <h3 class="fw-bold fs-4 text-success-emphasis mb-3">Demo area</h3>
+                    <p>This text and the image below change when you press the Task 4 buttons.</p>
+                    <div class="ratio ratio-16x9 col-12 col-md-6">
+                        <img id="demoImage" class="object-fit-cover rounded-3" src="assets/images/tyomny-prince.webp" alt="Tyomny Prince concert poster">
+                    </div>
+                </div>
+            </section>
         </main>
         <footer class="bg-success-subtle text-success-emphasis text-center py-4 mt-auto border-top border-success-subtle">
             <p class="mb-0">Campus Events</p>
             <p class="mb-0">Made by Talgat and Daulet</p>
         </footer>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
         <script src="assets/js/header.js"></script>
         <script src="assets/js/tasks.js"></script>
+        <script src="assets/js/dom-tasks.js"></script>
     </body>
 </html>
 
