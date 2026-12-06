@@ -21,7 +21,7 @@ function showPost(post) {
     postContainer.textContent = "";
 
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card border-0 shadow-sm";
 
     const cardBody = document.createElement("div");
     cardBody.className = "card-body";
