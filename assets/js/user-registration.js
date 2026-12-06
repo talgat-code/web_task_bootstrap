@@ -51,6 +51,7 @@ function validateForm() {
     const confirmPassword = confirmPasswordInput.value;
     const yearValue = yearOfBirthInput.value.trim();
     const yearOfBirth = Number(yearValue);
+    const currentYear = new Date().getFullYear();
     const aboutMe = aboutMeInput.value;
 
     if (username.length < 2) {
@@ -70,6 +71,9 @@ function validateForm() {
 
     if (yearValue === "" || !Number.isInteger(yearOfBirth)) {
         yearOfBirthError.textContent = "Please enter a valid year of birth";
+        isValid = false;
+    } else if (yearOfBirth < 1900 || yearOfBirth > currentYear) {
+        yearOfBirthError.textContent = "Year of birth must be between 1900 and " + currentYear;
         isValid = false;
     } else if (calculateAge(yearOfBirth) <= 18) {
         yearOfBirthError.textContent = "You must be over 18 years old";
@@ -121,7 +125,7 @@ function showProfile() {
     profileOutput.textContent = "";
 
     const profileBox = document.createElement("div");
-    profileBox.className = "bg-white border-start border-4 border-primary rounded p-3";
+    profileBox.className = "p-4 border-start border-4 bg-warning bg-opacity-10 border-warning-subtle";
 
     const usernameLine = document.createElement("p");
     usernameLine.className = "mb-1";

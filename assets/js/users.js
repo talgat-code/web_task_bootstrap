@@ -26,24 +26,24 @@ async function loadUsers() {
 
         for (const user of users) {
             const column = document.createElement("div");
-            column.className = "col-md-6 col-lg-4";
+            column.className = "col-12 col-sm-6 col-lg-4";
 
-            const card = document.createElement("div");
-            card.className = "card h-100 border-0 shadow-sm";
+            const card = document.createElement("article");
+            card.className = "card h-100 rounded-0";
 
             const cardBody = document.createElement("div");
-            cardBody.className = "card-body";
+            cardBody.className = "card-body p-4";
 
             const name = document.createElement("h2");
-            name.className = "card-title h5";
+            name.className = "fw-bold fs-5 mb-2";
             name.textContent = user.name;
 
             const username = document.createElement("h3");
-            username.className = "card-subtitle h6 text-muted mb-3";
+            username.className = "fs-6 text-muted mb-3";
             username.textContent = "@" + user.username;
 
             const email = document.createElement("p");
-            email.className = "card-text mb-0";
+            email.className = "mb-0";
             email.textContent = user.email;
 
             cardBody.appendChild(name);
