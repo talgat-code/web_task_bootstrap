@@ -355,6 +355,16 @@ async function loadTracks(event) {
     document.getElementById("musicPanel").classList.remove("hidden");
 }
 
+// Only one song plays at a time: starting a track pauses the others
+function stopOtherTracks(event) {
+    const allTracks = document.querySelectorAll("#tracks audio");
+    for (const audio of allTracks) {
+        if (audio !== event.target) {
+            audio.pause();
+        }
+    }
+}
+
 function makeTrack(song) {
     const cover = document.createElement("img");
     cover.src = song.artworkUrl60;
@@ -367,6 +377,7 @@ function makeTrack(song) {
     audio.controls = true;
     audio.preload = "none";
     audio.src = song.previewUrl;
+    audio.addEventListener("play", stopOtherTracks);
 
     const item = document.createElement("li");
     item.className = "track";
