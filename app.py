@@ -16,11 +16,18 @@ from database import BASE_DIR, close_db, get_db, init_db
 from admin_api import admin_bp
 from helpers import current_user, error, login_required
 
+# On Vercel the project folder is read-only: only /tmp can be written.
+# /tmp is cleared from time to time, so there the demo data comes back.
+if os.environ.get("VERCEL"):
+    DATA_DIR = "/tmp"
+else:
+    DATA_DIR = BASE_DIR
+
 app = Flask(__name__, static_folder="static", static_url_path="")
-app.config["DATABASE"] = os.path.join(BASE_DIR, "campus_events.db")
+app.config["DATABASE"] = os.path.join(DATA_DIR, "campus_events.db")
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["UPLOAD_DIR"] = os.path.join(BASE_DIR, "static", "uploads")
+app.config["UPLOAD_DIR"] = os.path.join(DATA_DIR, "uploads")
 app.json.sort_keys = False   # keep the column order of admin_api.TABLES in JSON
 app.teardown_appcontext(close_db)
 
@@ -280,6 +287,7 @@ def save_photo(data_url):
 
     # A random file name: the user's own file name is never trusted
     name = uuid.uuid4().hex + "." + PHOTO_TYPES[match.group(1)]
+    os.makedirs(current_app.config["UPLOAD_DIR"], exist_ok=True)
     with open(os.path.join(current_app.config["UPLOAD_DIR"], name), "wb") as file:
         file.write(content)
     return "uploads/" + name, None
@@ -401,7 +409,22 @@ def cancel_registration(registration_id):
     return jsonify({"status": "cancelled"})
 
 
+@app.get("/uploads/<name>")
+def uploaded_photo(name):
+    return send_from_directory(current_app.config["UPLOAD_DIR"], name)
+
+
 app.register_blueprint(admin_bp)
+
+
+def create_db_if_missing():
+    if not os.path.exists(app.config["DATABASE"]):
+        with app.app_context():
+            init_db()
+
+
+# Runs on every start of the server: "python app.py" and on Vercel
+create_db_if_missing()
 
 
 @app.cli.command("init-db")
@@ -412,7 +435,4 @@ def init_db_command():
 
 
 if __name__ == "__main__":
-    if not os.path.exists(app.config["DATABASE"]):
-        with app.app_context():
-            init_db()
     app.run(debug=True)
