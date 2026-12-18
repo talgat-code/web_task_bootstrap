@@ -32,6 +32,14 @@ function showEvent(event) {
     document.getElementById("eventDuration").textContent = event.duration + " minutes";
     document.getElementById("eventPlace").textContent =
         event.address ? event.place + ", " + event.address : event.place;
+    document.getElementById("mapLink").href = "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(event.place + ", " + (event.address || "Almaty"));
+
+    const countdown = document.getElementById("eventCountdown");
+    if (!event.is_past) {
+        countdown.textContent = countdownText(event.starts_at);
+        countdown.classList.remove("hidden");
+    }
     document.getElementById("eventPrice").textContent = formatPrice(event.price);
     document.getElementById("eventAge").textContent = event.age_limit > 0 ? event.age_limit + "+" : "For everyone";
     document.getElementById("eventSeats").textContent = event.seats_left + " of " + event.capacity;

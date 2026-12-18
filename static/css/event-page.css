@@ -160,7 +160,9 @@ input:focus-visible {
     margin-bottom: 1.5rem;
     padding: 1.5rem;
     background-color: var(--white);
-    border: 1px solid #dee2e6;
+    border-top: 4px solid var(--green);
+    border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.05);
 }
 
 .panel h2 {
@@ -177,13 +179,16 @@ input:focus-visible {
     gap: 1.5rem;
     margin-bottom: 1.5rem;
     padding: 1.5rem;
-    background: linear-gradient(rgba(255, 248, 225, 0.94), rgba(255, 248, 225, 0.94)),
-                url("../assets/images/bg-acoustic.jpg") center / cover;
-    border-left: 4px solid var(--warm-border);
+    /* The stage photo with the dark brand green on top, so white text reads well */
+    background: linear-gradient(110deg, rgba(10, 54, 34, 0.95) 35%, rgba(10, 54, 34, 0.4)),
+                url("../assets/images/bg-spotlight.jpg") center 65% / cover;
+    border-radius: 0.5rem;
+    color: var(--white);
 }
 
 .poster img {
     width: 100%;
+    border-radius: 0.25rem;
     max-height: 520px;
     object-fit: cover;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
@@ -192,7 +197,22 @@ input:focus-visible {
 .event-main h1 {
     margin: 0.25rem 0;
     font-size: 2.2rem;
+    color: var(--white);
+}
+
+.event-main a {
+    color: var(--warm-border);
+}
+
+.countdown {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2rem;
+    background-color: var(--warm-border);
     color: var(--green-dark);
+    font-size: 0.85rem;
+    font-weight: 700;
 }
 
 .badge {
@@ -207,7 +227,7 @@ input:focus-visible {
 
 .rating {
     margin: 0;
-    color: #8a5a00;
+    color: var(--warm-border);
     font-weight: 600;
 }
 
@@ -225,7 +245,16 @@ input:focus-visible {
 .fact {
     padding: 0.75rem;
     background-color: var(--white);
+    color: var(--text);
     border-top: 3px solid var(--green);
+    border-radius: 0.25rem;
+}
+
+.fact a {
+    display: inline-block;
+    margin-top: 0.25rem;
+    color: var(--green);
+    font-size: 0.85rem;
 }
 
 .fact dt {
@@ -249,7 +278,18 @@ input:focus-visible {
 .status {
     margin: 0;
     font-weight: 600;
-    color: var(--green-dark);
+    color: var(--white);
+}
+
+/* On the dark green hero the main button is the warm yellow of the site */
+.event-hero .button {
+    background-color: var(--warm-border);
+    border-color: var(--warm-border);
+    color: var(--green-dark) !important;
+}
+
+.event-hero .button:hover {
+    background-color: #ffda6a;
 }
 
 .programme {
@@ -389,18 +429,58 @@ input:focus-visible {
 .alert-warning { background: #fff3cd; border-color: #ffe69c; color: #664d03; }
 .alert-info    { background: #cff4fc; border-color: #9eeaf9; color: #055160; }
 
-/* ---------- footer ---------- */
+/* ---------- footer (Grid) ---------- */
 
 .site-footer {
-    padding: 1.5rem;
-    text-align: center;
     background-color: var(--green-light);
     color: var(--green-dark);
     border-top: 1px solid #a3cfbb;
 }
 
+.footer-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 1.5rem var(--space);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    font-size: 0.9rem;
+}
+
+.site-footer a {
+    color: var(--green-dark);
+    text-decoration: none;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.footer-title {
+    margin: 0 0 0.4rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.site-footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
 .site-footer p {
     margin: 0;
+}
+
+.footer-bottom {
+    grid-column: 1 / -1;                 /* the last line goes over all columns */
+    padding-top: 1rem;
+    border-top: 1px solid #a3cfbb;
 }
 
 /* ---------- media queries ---------- */
@@ -418,6 +498,10 @@ input:focus-visible {
 
     .extras {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-inner {
+        grid-template-columns: 5fr 3fr 4fr;
     }
 }
 

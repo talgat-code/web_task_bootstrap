@@ -51,6 +51,26 @@ function formatDate(text) {
     return dayText + ", " + time;
 }
 
+// "2027-07-25 19:00" -> how many days are left until that day (0 = today)
+function daysUntil(text) {
+    const eventDay = new Date(text.split(" ")[0] + "T00:00");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((eventDay - today) / 86400000);
+}
+
+// Text for a countdown badge: "Today", "Tomorrow", "In 12 days"
+function countdownText(text) {
+    const days = daysUntil(text);
+    if (days === 0) {
+        return "Today";
+    }
+    if (days === 1) {
+        return "Tomorrow";
+    }
+    return "In " + days + " days";
+}
+
 function formatPrice(price) {
     if (price === null) {
         return "Price to be announced";

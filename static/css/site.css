@@ -1,0 +1,198 @@
+/* Small additions to Bootstrap that are used on every Bootstrap page:
+   photo banners, event cards, the footer. The colours are the same
+   green and cream as in the Bootstrap classes the pages already use. */
+
+:root {
+    --brand-green: #198754;
+    --brand-green-dark: #0a3622;
+    --brand-cream: #fff8e1;
+    --banner-shade: rgba(10, 54, 34, 0.92);      /* dark green over the photos */
+    --banner-shade-light: rgba(10, 54, 34, 0.25);
+}
+
+/* ---------- page banners with a background photo ---------- */
+
+/* The photos are dark, so a green gradient goes on top of them:
+   strong on the left where the text is, light on the right where
+   the guitar is. This way the photo is seen and the text is readable. */
+.page-banner {
+    position: relative;
+    padding: 3rem 2rem;
+    border-radius: 0.5rem;
+    color: #fff;
+    background-color: var(--brand-green-dark);
+    background-position: right center;
+    background-size: cover;
+    box-shadow: 0 0.75rem 2rem rgba(10, 54, 34, 0.15);
+}
+
+.page-banner h1 {
+    color: #fff;
+}
+
+.page-banner p {
+    max-width: 40rem;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.banner-guitar {
+    background-image: linear-gradient(90deg, var(--banner-shade) 35%, var(--banner-shade-light)),
+                      url("../assets/images/bg-guitar.jpg");
+}
+
+.banner-acoustic {
+    background-image: linear-gradient(90deg, var(--banner-shade) 35%, var(--banner-shade-light)),
+                      url("../assets/images/bg-acoustic.jpg");
+}
+
+/* Small label above a banner title, e.g. "Almaty · Season 2027" */
+.banner-label {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 2rem;
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+/* ---------- section titles ---------- */
+
+.section-title {
+    position: relative;
+    padding-bottom: 0.6rem;
+}
+
+/* A short green line under the title */
+.section-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 3rem;
+    height: 3px;
+    background-color: var(--brand-green);
+}
+
+/* ---------- cards ---------- */
+
+.hover-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hover-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.12);
+}
+
+.hover-card img {
+    transition: transform 0.4s;
+}
+
+.hover-card:hover img {
+    transform: scale(1.04);
+}
+
+/* Date on top of the event picture: big day number and short month */
+.date-chip {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2;
+    min-width: 3.5rem;
+    padding: 0.3rem 0.5rem;
+    text-align: center;
+    line-height: 1.1;
+    background-color: #fff;
+    border-bottom: 3px solid var(--brand-green);
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.2);
+}
+
+.date-chip strong {
+    display: block;
+    font-size: 1.4rem;
+    color: var(--brand-green-dark);
+}
+
+.date-chip span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6c757d;
+}
+
+.status-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+}
+
+/* A past event: the picture is grey, the event is still shown */
+.is-past img {
+    filter: grayscale(0.8);
+}
+
+/* ---------- footer ---------- */
+
+.site-footer {
+    background-color: var(--bs-success-bg-subtle);
+    color: var(--brand-green-dark);
+    border-top: 1px solid var(--bs-success-border-subtle);
+}
+
+.site-footer a {
+    color: var(--brand-green-dark);
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}
+
+.footer-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.footer-bottom {
+    margin: 1.5rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--bs-success-border-subtle);
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 575px) {
+    .page-banner {
+        padding: 2rem 1.25rem;
+        background-position: 70% center;
+    }
+
+    /* On a narrow screen the text covers the whole photo: shade it evenly */
+    .banner-guitar {
+        background-image: linear-gradient(var(--banner-shade), rgba(10, 54, 34, 0.75)),
+                          url("../assets/images/bg-guitar.jpg");
+    }
+
+    .banner-acoustic {
+        background-image: linear-gradient(var(--banner-shade), rgba(10, 54, 34, 0.75)),
+                          url("../assets/images/bg-acoustic.jpg");
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hover-card,
+    .hover-card img {
+        transition: none;
+    }
+
+    .hover-card:hover,
+    .hover-card:hover img {
+        transform: none;
+    }
+}

@@ -45,9 +45,9 @@
                         <p id="eventDescription" class="lead"></p>
 
                         <dl class="facts">
-                            <div class="fact"><dt>Date</dt><dd id="eventDate"></dd></div>
+                            <div class="fact"><dt>Date</dt><dd><span id="eventDate"></span> <span id="eventCountdown" class="countdown hidden"></span></dd></div>
                             <div class="fact"><dt>Duration</dt><dd id="eventDuration"></dd></div>
-                            <div class="fact"><dt>Place</dt><dd id="eventPlace"></dd></div>
+                            <div class="fact"><dt>Place</dt><dd><span id="eventPlace"></span><br><a id="mapLink" href="#" target="_blank" rel="noopener">Open on the map &rarr;</a></dd></div>
                             <div class="fact"><dt>Price</dt><dd id="eventPrice"></dd></div>
                             <div class="fact"><dt>Age limit</dt><dd id="eventAge"></dd></div>
                             <div class="fact"><dt>Free places</dt><dd id="eventSeats"></dd></div>
@@ -106,8 +106,28 @@
         </main>
 
         <footer class="site-footer">
-            <p>Campus Events</p>
-            <p>Made by Talgat</p>
+            <div class="footer-inner">
+                <div>
+                    <a class="footer-brand" href="index.html">
+                        <img src="assets/images/logo.png" alt="" width="32" height="32">
+                        Campus Events
+                    </a>
+                    <p>Concerts and sports events for students in Almaty.</p>
+                </div>
+                <nav aria-label="Footer navigation">
+                    <h2 class="footer-title">Pages</h2>
+                    <ul>
+                        <li><a href="events.html">All events</a></li>
+                        <li><a href="register.html">Register for an event</a></li>
+                        <li><a href="profile.html">My profile</a></li>
+                    </ul>
+                </nav>
+                <div>
+                    <h2 class="footer-title">Data</h2>
+                    <p>Weather: Open-Meteo<br>Music previews: iTunes Search</p>
+                </div>
+                <p class="footer-bottom">&copy; 2026 Campus Events &middot; Made by Talgat</p>
+            </div>
         </footer>
 
         <template id="reviewTemplate">

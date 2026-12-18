@@ -20,13 +20,34 @@ function makeEventCard(event) {
     card.querySelector(".event-price").textContent = formatPrice(event.price);
     card.querySelector(".event-link").href = "event-details.html?id=" + event.id;
 
+    // The date on the picture: "25" and "Jul"
+    const date = new Date(event.starts_at.split(" ")[0] + "T00:00");
+    card.querySelector(".event-day").textContent = date.getDate();
+    card.querySelector(".event-month").textContent = date.toLocaleDateString("en-GB", { month: "short" });
+
     const seats = card.querySelector(".event-seats");
+    const status = card.querySelector(".event-status");
     if (event.is_past) {
         seats.textContent = "This event has taken place";
-    } else if (event.seats_left > 0) {
-        seats.textContent = event.seats_left + " of " + event.capacity + " places free";
-    } else {
+        status.textContent = "Past event";
+        status.classList.add("text-bg-secondary");
+        card.querySelector(".event-card").classList.add("is-past");
+    } else if (event.seats_left === 0) {
         seats.textContent = "No free places left";
+        status.textContent = "Sold out";
+        status.classList.add("text-bg-danger");
+    } else {
+        seats.textContent = event.seats_left + " of " + event.capacity + " places free \u00b7 " +
+            countdownText(event.starts_at).toLowerCase();
+        if (event.seats_left <= event.capacity * 0.1) {
+            status.textContent = "Few places left";
+            status.classList.add("text-bg-warning");
+        } else if (event.price === 0) {
+            status.textContent = "Free entry";
+            status.classList.add("text-bg-success");
+        } else {
+            status.remove();
+        }
     }
     return card;
 }

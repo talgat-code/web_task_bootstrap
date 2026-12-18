@@ -1,85 +1,202 @@
-/* Home page design switcher (see assets/js/home.js).
-   body[data-look="day"]   - the normal green Campus Events design
-   body[data-look="night"] - the same layout as a dark concert stage.
-   The green brand colour, logo and layout stay, so the site is still recognisable. */
+/* Home page and its design switcher (see assets/js/home.js).
+   body[data-look="day"]     - Campus Day: the normal green design
+   body[data-look="concert"] - Concert Season: warm stage colours, serif
+                               headings, bigger title, the spotlight photo.
+   Both looks are light. Logo, menu, layout and green buttons stay the same,
+   so the site keeps its identity. The differences are CSS variables. */
 
 body {
+    --look-accent: #0a3622;                    /* titles, numbers */
+    --look-accent-soft: #d1e7dd;               /* step circles */
+    --look-page-bg: #e9ecef;
     --look-heading-font: inherit;
     --look-hero-size: 3rem;
-    --look-card-radius: 0;
-    transition: background-color 0.4s, color 0.4s;
+    --look-hero-height: 26rem;
+    --look-radius: 0.5rem;
+}
+
+/* [data-look] makes this rule stronger than Bootstrap's bg-body-secondary class */
+body[data-look] {
+    background-color: var(--look-page-bg) !important;
+    transition: background-color 0.4s;
+}
+
+body[data-look="concert"] {
+    --look-accent: #7a3a06;
+    --look-accent-soft: #ffe5c2;
+    --look-page-bg: #f7efe4;
+    --look-heading-font: Georgia, "Times New Roman", serif;
+    --look-hero-size: 3.6rem;
+    --look-hero-height: 30rem;
+    --look-radius: 1.25rem;
+}
+
+main h1,
+main h2,
+main h3 {
+    font-family: var(--look-heading-font);
+}
+
+main .text-success-emphasis {
+    color: var(--look-accent) !important;
+}
+
+.section-title::after {
+    background-color: var(--look-accent);
 }
 
 /* The switcher button of the chosen design looks pressed */
 .btn-outline-success[aria-pressed="true"] {
-    background-color: var(--bs-success) !important;
-    color: #fff !important;
+    background-color: var(--bs-success);
+    color: #fff;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+    display: flex;
+    align-items: center;
+    min-height: var(--look-hero-height);
+    padding: 3rem 3rem 5rem;             /* room for the numbers card below */
+    border-radius: var(--look-radius);
+    background-image: linear-gradient(90deg, var(--banner-shade) 30%, rgba(10, 54, 34, 0.1)),
+                      url("../assets/images/bg-acoustic.jpg");
+    transition: min-height 0.4s, border-radius 0.4s;
+}
+
+body[data-look="concert"] .hero {
+    background-image: linear-gradient(90deg, rgba(43, 18, 4, 0.92) 30%, rgba(43, 18, 4, 0.1)),
+                      url("../assets/images/bg-spotlight.jpg");
+    background-position: center 70%;
+}
+
+.hero-content {
+    max-width: 34rem;
 }
 
 .hero-title {
-    font-family: var(--look-heading-font);
     font-size: var(--look-hero-size);
+    color: #fff;
+    transition: font-size 0.4s;
 }
 
-/* ---------- Concert Night ---------- */
+/* ---------- numbers under the hero ---------- */
 
-body[data-look="night"] {
-    --look-heading-font: Georgia, "Times New Roman", serif;
-    --look-hero-size: 3.6rem;
-    --look-card-radius: 0.75rem;
-    background-color: #111413 !important;
-    color: #e9ecef;
+.stats {
+    position: relative;
+    margin-top: -2.5rem;                 /* the white card goes over the hero */
+    border-radius: var(--look-radius);
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.1);
 }
 
-body[data-look="night"] h1,
-body[data-look="night"] h2,
-body[data-look="night"] h3 {
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--look-accent);
     font-family: var(--look-heading-font);
 }
 
-body[data-look="night"] .text-success-emphasis {
-    color: #8fd19e !important;   /* the same green, lighter so it reads on black */
+.stat-text {
+    font-size: 0.9rem;
+    color: #6c757d;
 }
 
-/* The hero gets the dark guitar picture as its background */
-body[data-look="night"] .hero {
-    background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.75)),
-                url("../assets/images/bg-guitar.jpg") center / cover !important;
-    border: 1px solid #2c3a31;
+/* ---------- category cards with a photo ---------- */
+
+.category-card {
+    position: relative;
+    display: block;
+    height: 15rem;
+    overflow: hidden;
+    border-radius: var(--look-radius);
+    color: #fff;
+    text-decoration: none;
 }
 
-body[data-look="night"] .hero-picture {
-    --bs-aspect-ratio: 100%;     /* a taller picture: square instead of 4:3 */
-    box-shadow: 0 0 40px rgba(255, 170, 60, 0.35);   /* warm stage light */
+.category-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-body[data-look="night"] .card,
-body[data-look="night"] #nextEvent {
-    background-color: #1c211e !important;
-    color: #e9ecef;
-    border-color: #2c3a31 !important;
-    border-radius: var(--look-card-radius) !important;
+.category-text {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 1.5rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+}
+
+.category-card:hover,
+.category-card:focus {
+    color: #fff;
+}
+
+/* ---------- steps and next event ---------- */
+
+.step-card,
+.next-card {
+    border-radius: var(--look-radius);
     overflow: hidden;
 }
 
-body[data-look="night"] header,
-body[data-look="night"] header .navbar {
-    background-color: #0b0d0c !important;
-    border-color: #2c3a31 !important;
+.step-card {
+    border: 0;
+    border-top: 4px solid var(--look-accent);
 }
 
-body[data-look="night"] .btn-outline-success {
-    background-color: transparent !important;
-    color: #8fd19e;
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background-color: var(--look-accent-soft);
+    color: var(--look-accent);
+    font-weight: 700;
+    font-size: 1.2rem;
 }
 
-body[data-look="night"] footer {
-    background-color: #0b0d0c !important;
-    color: #8fd19e !important;
-    border-color: #2c3a31 !important;
+.next-card {
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.08);
 }
+
+/* ---------- phones ---------- */
 
 @media (max-width: 575px) {
-    body { --look-hero-size: 2.2rem; }
-    body[data-look="night"] { --look-hero-size: 2.5rem; }
+    body {
+        --look-hero-size: 2.2rem;
+        --look-hero-height: 22rem;
+    }
+
+    body[data-look="concert"] {
+        --look-hero-size: 2.5rem;
+        --look-hero-height: 24rem;
+    }
+
+    .hero {
+        padding: 2rem 1.25rem 3.5rem;
+        background-image: linear-gradient(rgba(10, 54, 34, 0.9), rgba(10, 54, 34, 0.7)),
+                          url("../assets/images/bg-acoustic.jpg");
+    }
+
+    body[data-look="concert"] .hero {
+        background-image: linear-gradient(rgba(43, 18, 4, 0.85), rgba(43, 18, 4, 0.6)),
+                          url("../assets/images/bg-spotlight.jpg");
+    }
+
+    .stats {
+        margin-left: 0.5rem !important;
+        margin-right: 0.5rem !important;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+    }
+
+    .stat-text {
+        font-size: 0.75rem;
+    }
 }
