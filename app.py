@@ -122,7 +122,11 @@ def list_events():
         sql += " AND e.starts_at < ? ORDER BY e.starts_at DESC"
         params.append(now_text())
     else:
-        sql += " ORDER BY e.starts_at"
+        # Upcoming events first (the nearest on top), then past ones (the latest on top)
+        sql += (" ORDER BY e.starts_at < ?,"
+                " CASE WHEN e.starts_at >= ? THEN e.starts_at END,"
+                " e.starts_at DESC")
+        params += [now_text(), now_text()]
 
     rows = get_db().execute(sql, params).fetchall()
     return jsonify([event_to_dict(row) for row in rows])
