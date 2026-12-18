@@ -81,12 +81,13 @@ EVENT_SELECT = """
         e.capacity - (
             SELECT COUNT(*)
             FROM registrations r
-            WHERE r.event_id = e.id AND r.status = 'active'
+            WHERE r.event_id = e.id
+              AND r.status = 'active'
         ) AS seats_left,
         (
-            SELECT ROUND(AVG(v.rating), 1)
-            FROM reviews v
-            WHERE v.event_id = e.id
+            SELECT ROUND(AVG(rev.rating), 1)
+            FROM reviews rev
+            WHERE rev.event_id = e.id
         ) AS rating
     FROM events e
     JOIN categories c ON c.id = e.category_id
@@ -100,51 +101,64 @@ def event_to_dict(row):
 
 
 def find_event(event_id):
-    sql = EVENT_SELECT + " WHERE e.id = ?"
+    sql = EVENT_SELECT + "WHERE e.id = ?"
     return get_db().execute(sql, (event_id,)).fetchone()
 
 
 @app.get("/api/categories")
 def list_categories():
-    rows = get_db().execute("SELECT * FROM categories ORDER BY name").fetchall()
+    sql = """
+        SELECT *
+        FROM categories
+        ORDER BY name
+    """
+    rows = get_db().execute(sql).fetchall()
     return jsonify([dict(row) for row in rows])
 
 
 @app.get("/api/events")
 def list_events():
     # Filters from the URL: ?search=joji&category=1&when=upcoming
-    sql = EVENT_SELECT + " WHERE 1 = 1"
+    conditions = []
     params = []
 
     search = request.args.get("search", "").strip()
     if search:
-        sql += " AND (e.title LIKE ? OR e.artist LIKE ? OR e.place LIKE ?)"
+        conditions.append("(e.title LIKE ? OR e.artist LIKE ? OR e.place LIKE ?)")
         pattern = f"%{search}%"
         params += [pattern, pattern, pattern]
 
     category = request.args.get("category", "")
     if category.isdigit():
-        sql += " AND e.category_id = ?"
+        conditions.append("e.category_id = ?")
         params.append(int(category))
 
     now = now_text()
     when = request.args.get("when", "all")
     if when == "upcoming":
-        sql += " AND e.starts_at >= ? ORDER BY e.starts_at"
+        conditions.append("e.starts_at >= ?")
         params.append(now)
+        order = "ORDER BY e.starts_at"
     elif when == "past":
-        sql += " AND e.starts_at < ? ORDER BY e.starts_at DESC"
+        conditions.append("e.starts_at < ?")
         params.append(now)
+        order = "ORDER BY e.starts_at DESC"
     else:
         # Upcoming events first (the nearest on top), then past ones (the latest on top).
         # "e.starts_at < ?" is 0 for upcoming and 1 for past events.
-        sql += """
+        order = """
             ORDER BY
                 e.starts_at < ?,
                 CASE WHEN e.starts_at >= ? THEN e.starts_at END,
                 e.starts_at DESC
         """
         params += [now, now]
+
+    # Example: SELECT ... WHERE e.category_id = ? AND e.starts_at >= ? ORDER BY e.starts_at
+    sql = EVENT_SELECT
+    if conditions:
+        sql += "WHERE " + " AND ".join(conditions) + "\n"
+    sql += order
 
     rows = get_db().execute(sql, params).fetchall()
     return jsonify([event_to_dict(row) for row in rows])
@@ -159,11 +173,11 @@ def event_detail(event_id):
     event = event_to_dict(row)
     reviews = get_db().execute(
         """
-        SELECT v.rating, v.text, v.created_at, u.username
-        FROM reviews v
-        JOIN users u ON u.id = v.user_id
-        WHERE v.event_id = ?
-        ORDER BY v.created_at DESC
+        SELECT rev.rating, rev.text, rev.created_at, u.username
+        FROM reviews rev
+        JOIN users u ON u.id = rev.user_id
+        WHERE rev.event_id = ?
+        ORDER BY rev.created_at DESC
         """,
         (event_id,),
     ).fetchall()
@@ -175,7 +189,12 @@ def event_detail(event_id):
     user = current_user()
     if user is not None:
         registration = get_db().execute(
-            "SELECT status FROM registrations WHERE user_id = ? AND event_id = ?",
+            """
+            SELECT status
+            FROM registrations
+            WHERE user_id = ?
+              AND event_id = ?
+            """,
             (user["id"], event_id),
         ).fetchone()
         if registration is not None:
@@ -208,7 +227,12 @@ def register_for_event(event_id):
             return error("This event has already taken place.", 409)
 
         old = db.execute(
-            "SELECT id, status FROM registrations WHERE user_id = ? AND event_id = ?",
+            """
+            SELECT id, status
+            FROM registrations
+            WHERE user_id = ?
+              AND event_id = ?
+            """,
             (user["id"], event_id),
         ).fetchone()
         if old is not None and old["status"] == "active":
@@ -220,7 +244,10 @@ def register_for_event(event_id):
 
         if old is None:
             cursor = db.execute(
-                "INSERT INTO registrations (user_id, event_id, comment) VALUES (?, ?, ?)",
+                """
+                INSERT INTO registrations (user_id, event_id, comment)
+                VALUES (?, ?, ?)
+                """,
                 (user["id"], event_id, comment),
             )
             registration_id = cursor.lastrowid
@@ -266,7 +293,13 @@ def add_review(event_id):
     if event["starts_at"] >= now_text():
         return error("You can review an event only after it has taken place.", 409)
     visited = get_db().execute(
-        "SELECT 1 FROM registrations WHERE user_id = ? AND event_id = ? AND status = 'active'",
+        """
+        SELECT 1
+        FROM registrations
+        WHERE user_id = ?
+          AND event_id = ?
+          AND status = 'active'
+        """,
         (user["id"], event_id),
     ).fetchone()
     if visited is None:
@@ -274,7 +307,10 @@ def add_review(event_id):
 
     try:
         get_db().execute(
-            "INSERT INTO reviews (user_id, event_id, rating, text) VALUES (?, ?, ?, ?)",
+            """
+            INSERT INTO reviews (user_id, event_id, rating, text)
+            VALUES (?, ?, ?, ?)
+            """,
             (user["id"], event_id, rating, text),
         )
     except sqlite3.IntegrityError:  # UNIQUE (user_id, event_id)
@@ -363,7 +399,12 @@ def register_user():
         return problem
 
     taken = get_db().execute(
-        "SELECT username, email FROM users WHERE username = ? OR email = ?",
+        """
+        SELECT username, email
+        FROM users
+        WHERE username = ?
+           OR email = ?
+        """,
         (data["username"], data["email"]),
     ).fetchone()
     if taken is not None and taken["email"] == data["email"]:
@@ -398,7 +439,14 @@ def register_user():
 def login():
     email = str(request.json.get("email", "")).strip().lower()
     password = str(request.json.get("password", ""))
-    user = get_db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    user = get_db().execute(
+        """
+        SELECT *
+        FROM users
+        WHERE email = ?
+        """,
+        (email,),
+    ).fetchone()
 
     # The answer does not say whether the email or the password was wrong:
     # otherwise anyone could check which emails are registered on the site
@@ -431,8 +479,16 @@ def me():
 def my_registrations():
     rows = get_db().execute(
         """
-        SELECT r.id, r.status, r.comment, r.created_at,
-               e.id AS event_id, e.title, e.starts_at, e.place, e.image
+        SELECT
+            r.id,
+            r.status,
+            r.comment,
+            r.created_at,
+            e.id AS event_id,
+            e.title,
+            e.starts_at,
+            e.place,
+            e.image
         FROM registrations r
         JOIN events e ON e.id = r.event_id
         WHERE r.user_id = ?
@@ -457,7 +513,9 @@ def cancel_registration(registration_id):
         SELECT r.id, e.starts_at
         FROM registrations r
         JOIN events e ON e.id = r.event_id
-        WHERE r.id = ? AND r.user_id = ? AND r.status = 'active'
+        WHERE r.id = ?
+          AND r.user_id = ?
+          AND r.status = 'active'
         """,
         (registration_id, current_user()["id"]),
     ).fetchone()
@@ -467,7 +525,11 @@ def cancel_registration(registration_id):
         return error("A past event cannot be cancelled.", 409)
 
     get_db().execute(
-        "UPDATE registrations SET status = 'cancelled' WHERE id = ?",
+        """
+        UPDATE registrations
+        SET status = 'cancelled'
+        WHERE id = ?
+        """,
         (registration_id,),
     )
     return jsonify({"status": "cancelled"})
