@@ -2,8 +2,7 @@
 campus_events.db
 
 # Photos uploaded by users
-static/uploads/*
-!static/uploads/.gitkeep
+uploads/
 
 __pycache__/
 .venv/

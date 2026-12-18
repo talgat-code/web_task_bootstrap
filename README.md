@@ -62,7 +62,9 @@ database.py     connection to SQLite, creating the database
 helpers.py      error answers, current user, login/admin checks
 schema.sql      tables
 seed.sql        demo events and categories
-static/         HTML pages, CSS, JavaScript, images, uploaded photos
+static/         HTML pages, CSS, JavaScript, images
+uploads/        photos of the users (created by the server)
+vercel.json     settings for the Vercel hosting
 tests/          unit tests of the API
 ```
 
