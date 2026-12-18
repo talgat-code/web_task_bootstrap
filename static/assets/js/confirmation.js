@@ -7,7 +7,7 @@ async function showConfirmation() {
     try {
         registrations = await sendRequest("/api/my/registrations");
     } catch (error) {
-        showAlert(message, "Could not load the registration. " + error.message, "warning");
+        showAlert(message, `Could not load the registration. ${error.message}`, "warning");
         return;
     }
 
@@ -19,10 +19,10 @@ async function showConfirmation() {
         return;
     }
 
-    document.getElementById("confirmEvent").textContent = registration.title;
-    document.getElementById("confirmDate").textContent = formatDate(registration.starts_at);
-    document.getElementById("confirmPlace").textContent = registration.place;
-    document.getElementById("confirmNumber").textContent = "#" + registration.id;
+    setText("confirmEvent", registration.title);
+    setText("confirmDate", formatDate(registration.starts_at));
+    setText("confirmPlace", registration.place);
+    setText("confirmNumber", `#${registration.id}`);
     document.getElementById("confirmDetails").classList.remove("d-none");
 }
 

@@ -72,11 +72,22 @@ def home():
 
 # ---------- events ----------
 
+# Every event comes with its category name, free places and average rating.
+# Free places are counted, not stored: capacity minus active registrations.
 EVENT_SELECT = """
-    SELECT e.*, c.name AS category,
-           e.capacity - (SELECT COUNT(*) FROM registrations r
-                         WHERE r.event_id = e.id AND r.status = 'active') AS seats_left,
-           (SELECT ROUND(AVG(rating), 1) FROM reviews v WHERE v.event_id = e.id) AS rating
+    SELECT
+        e.*,
+        c.name AS category,
+        e.capacity - (
+            SELECT COUNT(*)
+            FROM registrations r
+            WHERE r.event_id = e.id AND r.status = 'active'
+        ) AS seats_left,
+        (
+            SELECT ROUND(AVG(v.rating), 1)
+            FROM reviews v
+            WHERE v.event_id = e.id
+        ) AS rating
     FROM events e
     JOIN categories c ON c.id = e.category_id
 """
@@ -89,7 +100,8 @@ def event_to_dict(row):
 
 
 def find_event(event_id):
-    return get_db().execute(EVENT_SELECT + " WHERE e.id = ?", (event_id,)).fetchone()
+    sql = EVENT_SELECT + " WHERE e.id = ?"
+    return get_db().execute(sql, (event_id,)).fetchone()
 
 
 @app.get("/api/categories")
@@ -107,26 +119,32 @@ def list_events():
     search = request.args.get("search", "").strip()
     if search:
         sql += " AND (e.title LIKE ? OR e.artist LIKE ? OR e.place LIKE ?)"
-        params += ["%" + search + "%"] * 3
+        pattern = f"%{search}%"
+        params += [pattern, pattern, pattern]
 
     category = request.args.get("category", "")
     if category.isdigit():
         sql += " AND e.category_id = ?"
         params.append(int(category))
 
+    now = now_text()
     when = request.args.get("when", "all")
     if when == "upcoming":
         sql += " AND e.starts_at >= ? ORDER BY e.starts_at"
-        params.append(now_text())
+        params.append(now)
     elif when == "past":
         sql += " AND e.starts_at < ? ORDER BY e.starts_at DESC"
-        params.append(now_text())
+        params.append(now)
     else:
-        # Upcoming events first (the nearest on top), then past ones (the latest on top)
-        sql += (" ORDER BY e.starts_at < ?,"
-                " CASE WHEN e.starts_at >= ? THEN e.starts_at END,"
-                " e.starts_at DESC")
-        params += [now_text(), now_text()]
+        # Upcoming events first (the nearest on top), then past ones (the latest on top).
+        # "e.starts_at < ?" is 0 for upcoming and 1 for past events.
+        sql += """
+            ORDER BY
+                e.starts_at < ?,
+                CASE WHEN e.starts_at >= ? THEN e.starts_at END,
+                e.starts_at DESC
+        """
+        params += [now, now]
 
     rows = get_db().execute(sql, params).fetchall()
     return jsonify([event_to_dict(row) for row in rows])
@@ -140,8 +158,13 @@ def event_detail(event_id):
 
     event = event_to_dict(row)
     reviews = get_db().execute(
-        "SELECT v.rating, v.text, v.created_at, u.username FROM reviews v "
-        "JOIN users u ON u.id = v.user_id WHERE v.event_id = ? ORDER BY v.created_at DESC",
+        """
+        SELECT v.rating, v.text, v.created_at, u.username
+        FROM reviews v
+        JOIN users u ON u.id = v.user_id
+        WHERE v.event_id = ?
+        ORDER BY v.created_at DESC
+        """,
         (event_id,),
     ).fetchall()
     event["reviews"] = [dict(review) for review in reviews]
@@ -157,7 +180,9 @@ def event_detail(event_id):
         ).fetchone()
         if registration is not None:
             event["my_status"] = registration["status"]
-        event["my_review"] = any(review["username"] == user["username"] for review in reviews)
+        for review in reviews:
+            if review["username"] == user["username"]:
+                event["my_review"] = True
     return jsonify(event)
 
 
@@ -202,8 +227,13 @@ def register_for_event(event_id):
         else:
             # The user cancelled before: use the same row again
             db.execute(
-                "UPDATE registrations SET status = 'active', comment = ?, "
-                "created_at = datetime('now', 'localtime') WHERE id = ?",
+                """
+                UPDATE registrations
+                SET status = 'active',
+                    comment = ?,
+                    created_at = datetime('now', 'localtime')
+                WHERE id = ?
+                """,
                 (comment, old["id"]),
             )
             registration_id = old["id"]
@@ -267,8 +297,8 @@ def check_new_user(data):
         return error("Passwords do not match.", field="confirm_password")
     year = data["year_of_birth"]
     if year is None or year < 1900 or year > current_year:
-        return error("Year of birth must be between 1900 and " + str(current_year) + ".",
-                     field="year_of_birth")
+        message = f"Year of birth must be between 1900 and {current_year}."
+        return error(message, field="year_of_birth")
     if current_year - year <= 18:
         return error("You must be over 18 years old.", field="year_of_birth")
     if count_words(data["about"]) < 30:
@@ -290,17 +320,27 @@ def save_photo(data_url):
         return None, "The photo must be smaller than 1 MB."
 
     # A random file name: the user's own file name is never trusted
-    name = uuid.uuid4().hex + "." + PHOTO_TYPES[match.group(1)]
-    os.makedirs(current_app.config["UPLOAD_DIR"], exist_ok=True)
-    with open(os.path.join(current_app.config["UPLOAD_DIR"], name), "wb") as file:
+    extension = PHOTO_TYPES[match.group(1)]
+    name = f"{uuid.uuid4().hex}.{extension}"
+
+    folder = current_app.config["UPLOAD_DIR"]
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, name), "wb") as file:
         file.write(content)
-    return "uploads/" + name, None
+    return f"uploads/{name}", None
 
 
 def user_to_dict(user):
-    return {"id": user["id"], "username": user["username"], "email": user["email"],
-            "year_of_birth": user["year_of_birth"], "about": user["about"],
-            "photo": user["photo"], "role": user["role"]}
+    # Everything about the user except the password hash
+    return {
+        "id": user["id"],
+        "username": user["username"],
+        "email": user["email"],
+        "year_of_birth": user["year_of_birth"],
+        "about": user["about"],
+        "photo": user["photo"],
+        "role": user["role"],
+    }
 
 
 @app.post("/api/auth/register")
@@ -336,10 +376,18 @@ def register_user():
         return error(photo_error, field="photo")
 
     cursor = get_db().execute(
-        "INSERT INTO users (username, email, password_hash, year_of_birth, about, photo) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
-        (data["username"], data["email"], generate_password_hash(data["password"]),
-         data["year_of_birth"], data["about"], photo),
+        """
+        INSERT INTO users (username, email, password_hash, year_of_birth, about, photo)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            data["username"],
+            data["email"],
+            generate_password_hash(data["password"]),
+            data["year_of_birth"],
+            data["about"],
+            photo,
+        ),
     )
     session.clear()
     session["user_id"] = cursor.lastrowid
@@ -382,9 +430,14 @@ def me():
 @login_required
 def my_registrations():
     rows = get_db().execute(
-        "SELECT r.id, r.status, r.comment, r.created_at, e.id AS event_id, e.title, "
-        "e.starts_at, e.place, e.image FROM registrations r "
-        "JOIN events e ON e.id = r.event_id WHERE r.user_id = ? ORDER BY e.starts_at",
+        """
+        SELECT r.id, r.status, r.comment, r.created_at,
+               e.id AS event_id, e.title, e.starts_at, e.place, e.image
+        FROM registrations r
+        JOIN events e ON e.id = r.event_id
+        WHERE r.user_id = ?
+        ORDER BY e.starts_at
+        """,
         (current_user()["id"],),
     ).fetchall()
     result = []
@@ -400,8 +453,12 @@ def my_registrations():
 def cancel_registration(registration_id):
     # "AND user_id = ?" means nobody can cancel another person's registration
     row = get_db().execute(
-        "SELECT r.id, e.starts_at FROM registrations r JOIN events e ON e.id = r.event_id "
-        "WHERE r.id = ? AND r.user_id = ? AND r.status = 'active'",
+        """
+        SELECT r.id, e.starts_at
+        FROM registrations r
+        JOIN events e ON e.id = r.event_id
+        WHERE r.id = ? AND r.user_id = ? AND r.status = 'active'
+        """,
         (registration_id, current_user()["id"]),
     ).fetchone()
     if row is None:
@@ -409,7 +466,10 @@ def cancel_registration(registration_id):
     if row["starts_at"] < now_text():
         return error("A past event cannot be cancelled.", 409)
 
-    get_db().execute("UPDATE registrations SET status = 'cancelled' WHERE id = ?", (registration_id,))
+    get_db().execute(
+        "UPDATE registrations SET status = 'cancelled' WHERE id = ?",
+        (registration_id,),
+    )
     return jsonify({"status": "cancelled"})
 
 
@@ -435,7 +495,7 @@ create_db_if_missing()
 def init_db_command():
     """Create the tables again and add the demo data."""
     init_db()
-    print("Database created: " + app.config["DATABASE"])
+    print(f"Database created: {app.config['DATABASE']}")
 
 
 if __name__ == "__main__":

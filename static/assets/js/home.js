@@ -10,14 +10,16 @@ const LOOKS = {
     day: {
         label: "Almaty \u00b7 Season 2027",
         title: "Campus life starts here",
-        text: "Discover concerts and sports events in Almaty. Choose an event, learn the details and complete a simple registration form.",
+        text: "Discover concerts and sports events in Almaty. " +
+              "Choose an event, learn the details and complete a simple registration form.",
         nextTitle: "Next campus event",
         category: ""            // any category
     },
     concert: {
         label: "Live on stage",
         title: "Feel the music live",
-        text: "The lights go down and the stage lights up. Find the next concert in Almaty and save your place before it is gone.",
+        text: "The lights go down and the stage lights up. " +
+              "Find the next concert in Almaty and save your place before it is gone.",
         nextTitle: "Next concert",
         category: "1"           // Concerts
     }
@@ -27,10 +29,10 @@ function applyLook(name) {
     const look = LOOKS[name];
     document.body.dataset.look = name;
 
-    document.getElementById("heroLabel").textContent = look.label;
-    document.getElementById("heroTitle").textContent = look.title;
-    document.getElementById("heroText").textContent = look.text;
-    document.getElementById("nextTitle").textContent = look.nextTitle;
+    setText("heroLabel", look.label);
+    setText("heroTitle", look.title);
+    setText("heroText", look.text);
+    setText("nextTitle", look.nextTitle);
 
     for (const button of document.querySelectorAll("[data-look]")) {
         if (button.tagName === "BUTTON") {
@@ -54,13 +56,13 @@ async function loadNextEvent(category) {
 
     let events;
     try {
-        events = await sendRequest("/api/events?when=upcoming&category=" + category);
+        events = await sendRequest(`/api/events?when=upcoming&category=${category}`);
         if (requestNumber !== lastRequest) {
             return;
         }
     } catch (error) {
         box.classList.add("d-none");
-        showAlert(message, "Could not load the next event. " + error.message, "danger");
+        showAlert(message, `Could not load the next event. ${error.message}`, "danger");
         return;
     }
     if (events.length === 0) {
@@ -71,14 +73,14 @@ async function loadNextEvent(category) {
 
     const event = events[0];   // the API sorts upcoming events by date
     document.getElementById("nextImage").src = event.image;
-    document.getElementById("nextImage").alt = event.title + " poster";
-    document.getElementById("nextCountdown").textContent = countdownText(event.starts_at);
-    document.getElementById("nextName").textContent = event.title;
-    document.getElementById("nextDescription").textContent = event.description;
-    document.getElementById("nextDate").textContent = formatDate(event.starts_at);
-    document.getElementById("nextPlace").textContent = event.place;
-    document.getElementById("nextPrice").textContent = formatPrice(event.price);
-    document.getElementById("nextLink").href = "event-details.html?id=" + event.id;
+    document.getElementById("nextImage").alt = `${event.title} poster`;
+    setText("nextCountdown", countdownText(event.starts_at));
+    setText("nextName", event.title);
+    setText("nextDescription", event.description);
+    setText("nextDate", formatDate(event.starts_at));
+    setText("nextPlace", event.place);
+    setText("nextPrice", formatPrice(event.price));
+    document.getElementById("nextLink").href = `event-details.html?id=${event.id}`;
     box.classList.remove("d-none");
 }
 
@@ -98,9 +100,9 @@ async function loadStats() {
             freeEntry += 1;
         }
     }
-    document.getElementById("statEvents").textContent = events.length;
-    document.getElementById("statSeats").textContent = seats;
-    document.getElementById("statFree").textContent = freeEntry;
+    setText("statEvents", events.length);
+    setText("statSeats", seats);
+    setText("statFree", freeEntry);
 }
 
 for (const button of document.querySelectorAll("button[data-look]")) {

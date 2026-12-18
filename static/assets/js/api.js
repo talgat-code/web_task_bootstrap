@@ -21,11 +21,12 @@ async function sendRequest(url, method = "GET", data = null) {
     try {
         result = await response.json();
     } catch (parseError) {
-        throw new Error("Unexpected answer from the server (status " + response.status + ").");
+        throw new Error(`Unexpected answer from the server (status ${response.status}).`);
     }
 
     if (!response.ok) {
-        const problem = new Error(result.error || "Request failed (status " + response.status + ").");
+        const text = result.error || `Request failed (status ${response.status}).`;
+        const problem = new Error(text);
         problem.status = response.status;
         problem.field = result.field;
         throw problem;
@@ -37,23 +38,32 @@ async function sendRequest(url, method = "GET", data = null) {
 function showAlert(container, text, type) {
     container.textContent = "";
     const alert = document.createElement("div");
-    alert.className = "alert alert-" + type + " mb-0";
+    alert.className = `alert alert-${type} mb-0`;
     alert.setAttribute("role", type === "danger" ? "alert" : "status");
     alert.textContent = text;
     container.appendChild(alert);
 }
 
+// Puts text into the element with this id
+function setText(id, text) {
+    document.getElementById(id).textContent = text;
+}
+
 // "2027-07-25 19:00" -> "25 July 2027, 19:00"
 function formatDate(text) {
     const [day, time] = text.split(" ");
-    const date = new Date(day + "T00:00");
-    const dayText = date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    return dayText + ", " + time;
+    const date = new Date(`${day}T00:00`);
+    const dayText = date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+    return `${dayText}, ${time}`;
 }
 
 // "2027-07-25 19:00" -> how many days are left until that day (0 = today)
 function daysUntil(text) {
-    const eventDay = new Date(text.split(" ")[0] + "T00:00");
+    const eventDay = new Date(`${text.split(" ")[0]}T00:00`);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return Math.round((eventDay - today) / 86400000);
@@ -68,7 +78,7 @@ function countdownText(text) {
     if (days === 1) {
         return "Tomorrow";
     }
-    return "In " + days + " days";
+    return `In ${days} days`;
 }
 
 function formatPrice(price) {
@@ -78,5 +88,5 @@ function formatPrice(price) {
     if (price === 0) {
         return "Free entry";
     }
-    return price.toLocaleString("ru-RU") + " ₸";
+    return `${price.toLocaleString("ru-RU")} ₸`;
 }

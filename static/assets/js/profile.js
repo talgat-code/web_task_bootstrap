@@ -3,7 +3,15 @@
 // Logged-in user: profile card and "My events" with a Cancel button.
 
 const form = document.getElementById("signUpForm");
-const FIELDS = ["username", "email", "password", "confirm_password", "year_of_birth", "photo", "about"];
+const FIELDS = [
+    "username",
+    "email",
+    "password",
+    "confirm_password",
+    "year_of_birth",
+    "photo",
+    "about"
+];
 const MAX_PHOTO_SIZE = 1024 * 1024;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,13 +26,13 @@ function countWords(text) {
 
 function setError(id, message) {
     document.getElementById(id).classList.add("is-invalid");
-    document.getElementById(id + "Error").textContent = message;
+    document.getElementById(`${id}Error`).textContent = message;
 }
 
 function clearErrors() {
     for (const id of FIELDS) {
         document.getElementById(id).classList.remove("is-invalid");
-        document.getElementById(id + "Error").textContent = "";
+        document.getElementById(`${id}Error`).textContent = "";
     }
 }
 
@@ -54,7 +62,7 @@ function validateForm(data) {
         setError("year_of_birth", "Please enter a valid year of birth.");
         isValid = false;
     } else if (data.year_of_birth < 1900 || data.year_of_birth > currentYear) {
-        setError("year_of_birth", "Year of birth must be between 1900 and " + currentYear + ".");
+        setError("year_of_birth", `Year of birth must be between 1900 and ${currentYear}.`);
         isValid = false;
     } else if (currentYear - data.year_of_birth <= 18) {
         setError("year_of_birth", "You must be over 18 years old.");
@@ -158,12 +166,12 @@ form.addEventListener("submit", async function (event) {
 // ---------- profile and my events ----------
 
 function showProfile(user) {
-    document.getElementById("pageTitle").textContent = "My Profile";
-    document.getElementById("pageText").textContent = "Your account and the events you registered for.";
-    document.getElementById("profileUsername").textContent = user.username;
-    document.getElementById("profileEmail").textContent = user.email;
-    document.getElementById("profileYear").textContent = user.year_of_birth;
-    document.getElementById("profileAbout").textContent = user.about || "";
+    setText("pageTitle", "My Profile");
+    setText("pageText", "Your account and the events you registered for.");
+    setText("profileUsername", user.username);
+    setText("profileEmail", user.email);
+    setText("profileYear", user.year_of_birth);
+    setText("profileAbout", user.about || "");
 
     const photo = document.getElementById("profilePhoto");
     const avatar = document.getElementById("profileAvatar");
@@ -180,10 +188,14 @@ function makeRegistrationCard(registration) {
     const template = document.getElementById("registrationTemplate");
     const card = template.content.firstElementChild.cloneNode(true);
 
-    card.querySelector(".registration-image").src = registration.image;
-    card.querySelector(".registration-image").alt = registration.title + " poster";
-    card.querySelector(".registration-title").textContent = registration.title;
-    card.querySelector(".registration-title").href = "event-details.html?id=" + registration.event_id;
+    const image = card.querySelector(".registration-image");
+    image.src = registration.image;
+    image.alt = `${registration.title} poster`;
+
+    const title = card.querySelector(".registration-title");
+    title.textContent = registration.title;
+    title.href = `event-details.html?id=${registration.event_id}`;
+
     card.querySelector(".registration-date").textContent = formatDate(registration.starts_at);
     card.querySelector(".registration-place").textContent = registration.place;
 
@@ -214,7 +226,7 @@ async function loadRegistrations() {
     try {
         registrations = await sendRequest("/api/my/registrations");
     } catch (error) {
-        showAlert(message, "Could not load your events. " + error.message, "danger");
+        showAlert(message, `Could not load your events. ${error.message}`, "danger");
         return;
     }
 
@@ -238,7 +250,7 @@ document.getElementById("registrationList").addEventListener("click", async func
         return;
     }
     try {
-        await sendRequest("/api/my/registrations/" + button.dataset.id, "DELETE");
+        await sendRequest(`/api/my/registrations/${button.dataset.id}`, "DELETE");
     } catch (error) {
         showAlert(document.getElementById("registrationMessage"), error.message, "danger");
         return;

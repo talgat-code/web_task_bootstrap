@@ -35,21 +35,58 @@ def init_db():
     run_sql_file(db, "seed.sql")
 
     admin_password = os.environ.get("ADMIN_PASSWORD", "admin12345")
-    users = [
-        ("admin", "admin@campus.kz", admin_password, 2000, "Site administrator.", "admin"),
-        ("aruzhan", "aruzhan@campus.kz", "student12345", 2004, "Second-year student, loves live music.", "user"),
-        ("dias", "dias@campus.kz", "student12345", 2003, "Plays basketball for the campus team.", "user"),
+    demo_users = [
+        {
+            "username": "admin",
+            "email": "admin@campus.kz",
+            "password": admin_password,
+            "year_of_birth": 2000,
+            "about": "Site administrator.",
+            "role": "admin",
+        },
+        {
+            "username": "aruzhan",
+            "email": "aruzhan@campus.kz",
+            "password": "student12345",
+            "year_of_birth": 2004,
+            "about": "Second-year student, loves live music.",
+            "role": "user",
+        },
+        {
+            "username": "dias",
+            "email": "dias@campus.kz",
+            "password": "student12345",
+            "year_of_birth": 2003,
+            "about": "Plays basketball for the campus team.",
+            "role": "user",
+        },
     ]
-    for username, email, password, year, about, role in users:
+    for user in demo_users:
         db.execute(
-            "INSERT INTO users (username, email, password_hash, year_of_birth, about, role) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (username, email, generate_password_hash(password), year, about, role),
+            """
+            INSERT INTO users (username, email, password_hash, year_of_birth, about, role)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                user["username"],
+                user["email"],
+                generate_password_hash(user["password"]),
+                user["year_of_birth"],
+                user["about"],
+                user["role"],
+            ),
         )
 
-    # Demo registrations and reviews for the past concerts (ids from seed.sql)
+    # Demo registrations and reviews. Users: 2 = aruzhan, 3 = dias.
+    # Events (seed.sql): 1 = The Neighbourhood, 5 = Tyomny Prince, 6 = Dora, 7 = Madk1d.
     db.executescript("""
-        INSERT INTO registrations (user_id, event_id) VALUES (2, 5), (3, 5), (2, 6), (3, 7), (2, 1);
+        INSERT INTO registrations (user_id, event_id) VALUES
+            (2, 5),
+            (3, 5),
+            (2, 6),
+            (3, 7),
+            (2, 1);
+
         INSERT INTO reviews (user_id, event_id, rating, text) VALUES
             (2, 5, 5, 'Amazing light show and great sound.'),
             (3, 5, 4, 'Good concert, the hall was a bit crowded.'),

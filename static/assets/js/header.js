@@ -13,7 +13,7 @@ async function loadAccount() {
     }
 
     if (user.logged_in) {
-        accountLink.textContent = "Hi, " + user.username;
+        accountLink.textContent = `Hi, ${user.username}`;
     } else {
         accountLink.textContent = "Create Account";
     }

@@ -11,19 +11,21 @@ function makeEventCard(event) {
     const card = template.content.firstElementChild.cloneNode(true);
 
     card.querySelector(".event-image").src = event.image;
-    card.querySelector(".event-image").alt = event.title + " poster";
+    card.querySelector(".event-image").alt = `${event.title} poster`;
     card.querySelector(".event-category").textContent = event.category;
     card.querySelector(".event-title").textContent = event.title;
     card.querySelector(".event-description").textContent = event.description;
     card.querySelector(".event-date").textContent = formatDate(event.starts_at);
     card.querySelector(".event-place").textContent = event.place;
     card.querySelector(".event-price").textContent = formatPrice(event.price);
-    card.querySelector(".event-link").href = "event-details.html?id=" + event.id;
+    card.querySelector(".event-link").href = `event-details.html?id=${event.id}`;
 
     // The date on the picture: "25" and "Jul"
-    const date = new Date(event.starts_at.split(" ")[0] + "T00:00");
+    const day = event.starts_at.split(" ")[0];
+    const date = new Date(`${day}T00:00`);
+    const month = date.toLocaleDateString("en-GB", { month: "short" });
     card.querySelector(".event-day").textContent = date.getDate();
-    card.querySelector(".event-month").textContent = date.toLocaleDateString("en-GB", { month: "short" });
+    card.querySelector(".event-month").textContent = month;
 
     const seats = card.querySelector(".event-seats");
     const status = card.querySelector(".event-status");
@@ -37,8 +39,8 @@ function makeEventCard(event) {
         status.textContent = "Sold out";
         status.classList.add("text-bg-danger");
     } else {
-        seats.textContent = event.seats_left + " of " + event.capacity + " places free \u00b7 " +
-            countdownText(event.starts_at).toLowerCase();
+        const when = countdownText(event.starts_at).toLowerCase();
+        seats.textContent = `${event.seats_left} of ${event.capacity} places free · ${when}`;
         if (event.seats_left <= event.capacity * 0.1) {
             status.textContent = "Few places left";
             status.classList.add("text-bg-warning");
@@ -62,16 +64,20 @@ async function loadEvents() {
     eventMessage.textContent = "";
     let events;
     try {
-        events = await sendRequest("/api/events?" + params);
+        events = await sendRequest(`/api/events?${params}`);
     } catch (error) {
         eventList.textContent = "";
         resultCount.textContent = "";
-        showAlert(eventMessage, "Could not load events. " + error.message, "danger");
+        showAlert(eventMessage, `Could not load events. ${error.message}`, "danger");
         return;
     }
 
     eventList.textContent = "";
-    resultCount.textContent = events.length === 1 ? "1 event found" : events.length + " events found";
+    if (events.length === 1) {
+        resultCount.textContent = "1 event found";
+    } else {
+        resultCount.textContent = `${events.length} events found`;
+    }
     if (events.length === 0) {
         showAlert(eventMessage, "No events match your search.", "warning");
     }
