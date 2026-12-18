@@ -16,7 +16,10 @@ function shortText(value) {
         return "";
     }
     const text = String(value);
-    return text.length > 40 ? text.slice(0, 40) + "..." : text;
+    if (text.length > 40) {
+        return `${text.slice(0, 40)}...`;
+    }
+    return text;
 }
 
 // ---------- tabs and table ----------
@@ -54,7 +57,7 @@ async function openTable(name) {
 
 async function loadRows() {
     try {
-        rows = await sendRequest("/api/admin/" + currentTable);
+        rows = await sendRequest(`/api/admin/${currentTable}`);
     } catch (error) {
         showAlert(message, error.message, "danger");
         return;
@@ -90,9 +93,13 @@ function showRows() {
         }
         const actions = document.createElement("td");
         actions.className = "text-nowrap";
-        actions.innerHTML =
-            '<button type="button" class="btn btn-sm btn-outline-success me-1" data-action="edit">Edit</button>' +
-            '<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete">Delete</button>';
+        actions.innerHTML = `
+            <button type="button" class="btn btn-sm btn-outline-success me-1" data-action="edit">
+                Edit
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete">
+                Delete
+            </button>`;
         tableRow.dataset.id = row.id;
         tableRow.appendChild(actions);
         body.appendChild(tableRow);
@@ -114,16 +121,16 @@ document.getElementById("tableBody").addEventListener("click", function (event) 
 });
 
 async function deleteRow(id) {
-    if (!confirm("Delete row " + id + " from " + currentTable + "?")) {
+    if (!confirm(`Delete row ${id} from ${currentTable}?`)) {
         return;
     }
     try {
-        await sendRequest("/api/admin/" + currentTable + "/" + id, "DELETE");
+        await sendRequest(`/api/admin/${currentTable}/${id}`, "DELETE");
     } catch (error) {
         showAlert(message, error.message, "danger");
         return;
     }
-    showAlert(message, "Row " + id + " was deleted.", "success");
+    showAlert(message, `Row ${id} was deleted.`, "success");
     if (editingId === id) {
         resetForm();
     }
@@ -149,9 +156,10 @@ async function makeInput(name, column) {
             }
         } else {
             // A foreign key: offer the rows of the other table by name
-            const options = await sendRequest("/api/admin/" + column.table);
-            for (const option of options) {
-                input.appendChild(new Option(option.id + " - " + option[column.label], option.id));
+            const rows = await sendRequest(`/api/admin/${column.table}`);
+            for (const row of rows) {
+                const label = `${row.id} - ${row[column.label]}`;
+                input.appendChild(new Option(label, row.id));
             }
         }
     } else {
@@ -162,7 +170,7 @@ async function makeInput(name, column) {
             input.placeholder = "2027-07-25 19:00";
         }
     }
-    input.id = "field-" + name;
+    input.id = `field-${name}`;
     input.name = name;
     return input;
 }
@@ -173,7 +181,7 @@ async function buildForm() {
     for (const [name, column] of Object.entries(schema[currentTable].columns)) {
         const label = document.createElement("label");
         label.className = "form-label mb-1";
-        label.htmlFor = "field-" + name;
+        label.htmlFor = `field-${name}`;
         label.textContent = name + (column.required ? " *" : "");
 
         const input = await makeInput(name, column);
@@ -189,7 +197,8 @@ function resetForm() {
     editingId = null;
     rowForm.reset();
     formMessage.textContent = "";
-    document.getElementById("formTitle").textContent = "New row in " + schema[currentTable].title;
+    const title = schema[currentTable].title;
+    document.getElementById("formTitle").textContent = `New row in ${title}`;
     for (const input of rowForm.querySelectorAll(".is-invalid")) {
         input.classList.remove("is-invalid");
     }
@@ -202,10 +211,10 @@ function resetForm() {
 function startEdit(id) {
     resetForm();
     editingId = id;
-    document.getElementById("formTitle").textContent = "Edit row " + id;
+    document.getElementById("formTitle").textContent = `Edit row ${id}`;
     const row = rows.find(function (item) { return item.id === id; });
     for (const name of Object.keys(schema[currentTable].columns)) {
-        const input = document.getElementById("field-" + name);
+        const input = document.getElementById(`field-${name}`);
         if (name === "password") {
             input.placeholder = "leave empty to keep the old password";
         } else {
@@ -219,13 +228,13 @@ rowForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const data = {};
     for (const name of Object.keys(schema[currentTable].columns)) {
-        data[name] = document.getElementById("field-" + name).value;
+        data[name] = document.getElementById(`field-${name}`).value;
     }
 
-    let url = "/api/admin/" + currentTable;
+    let url = `/api/admin/${currentTable}`;
     let method = "POST";
     if (editingId !== null) {
-        url += "/" + editingId;
+        url += `/${editingId}`;
         method = "PUT";
     }
 
@@ -234,11 +243,15 @@ rowForm.addEventListener("submit", async function (event) {
     } catch (error) {
         showAlert(formMessage, error.message, "danger");
         if (error.field) {
-            document.getElementById("field-" + error.field).classList.add("is-invalid");
+            document.getElementById(`field-${error.field}`).classList.add("is-invalid");
         }
         return;
     }
-    showAlert(message, editingId === null ? "The row was created." : "Row " + editingId + " was saved.", "success");
+    if (editingId === null) {
+        showAlert(message, "The row was created.", "success");
+    } else {
+        showAlert(message, `Row ${editingId} was saved.`, "success");
+    }
     resetForm();
     loadRows();
 });
@@ -250,7 +263,8 @@ document.getElementById("newRowBtn").addEventListener("click", resetForm);
 
 accountReady.then(async function (user) {
     if (!user.logged_in || user.role !== "admin") {
-        showAlert(message, "This page is only for administrators. Please log in as admin.", "warning");
+        const text = "This page is only for administrators. Please log in as admin.";
+        showAlert(message, text, "warning");
         return;
     }
     try {

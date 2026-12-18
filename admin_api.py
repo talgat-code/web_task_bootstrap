@@ -14,6 +14,7 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
 # Column types: text, longtext, int, datetime, choice, ref (foreign key), password.
 # "required": the form may not leave it empty.
+# A "ref" column shows a list of rows from "table", named by their "label" column.
 TABLES = {
     "categories": {
         "title": "Categories",
@@ -26,7 +27,12 @@ TABLES = {
         "title": "Events",
         "columns": {
             "title": {"type": "text", "required": True},
-            "category_id": {"type": "ref", "table": "categories", "label": "name", "required": True},
+            "category_id": {
+                "type": "ref",
+                "table": "categories",
+                "label": "name",
+                "required": True,
+            },
             "artist": {"type": "text"},
             "description": {"type": "longtext", "required": True},
             "programme": {"type": "longtext"},
@@ -55,8 +61,18 @@ TABLES = {
     "registrations": {
         "title": "Registrations",
         "columns": {
-            "user_id": {"type": "ref", "table": "users", "label": "username", "required": True},
-            "event_id": {"type": "ref", "table": "events", "label": "title", "required": True},
+            "user_id": {
+                "type": "ref",
+                "table": "users",
+                "label": "username",
+                "required": True,
+            },
+            "event_id": {
+                "type": "ref",
+                "table": "events",
+                "label": "title",
+                "required": True,
+            },
             "comment": {"type": "longtext"},
             "status": {"type": "choice", "choices": ["active", "cancelled"], "required": True},
         },
@@ -64,8 +80,18 @@ TABLES = {
     "reviews": {
         "title": "Reviews",
         "columns": {
-            "user_id": {"type": "ref", "table": "users", "label": "username", "required": True},
-            "event_id": {"type": "ref", "table": "events", "label": "title", "required": True},
+            "user_id": {
+                "type": "ref",
+                "table": "users",
+                "label": "username",
+                "required": True,
+            },
+            "event_id": {
+                "type": "ref",
+                "table": "events",
+                "label": "title",
+                "required": True,
+            },
             "rating": {"type": "int", "required": True},
             "text": {"type": "longtext", "required": True},
         },
@@ -80,19 +106,20 @@ def clean_value(name, column, value):
     # Returns (value, None) or (None, error message).
     if value is None or str(value).strip() == "":
         if column.get("required"):
-            return None, name + " is required."
+            return None, f"{name} is required."
         return None, None
 
     value = str(value).strip()
     kind = column["type"]
     if kind in ("int", "ref"):
         if not re.fullmatch(r"-?\d+", value):
-            return None, name + " must be a whole number."
+            return None, f"{name} must be a whole number."
         return int(value), None
     if kind == "datetime" and not DATETIME_PATTERN.match(value):
-        return None, name + " must look like 2027-07-25 19:00."
+        return None, f"{name} must look like 2027-07-25 19:00."
     if kind == "choice" and value not in column["choices"]:
-        return None, name + " must be one of: " + ", ".join(column["choices"]) + "."
+        choices = ", ".join(column["choices"])
+        return None, f"{name} must be one of: {choices}."
     return value, None
 
 
@@ -122,7 +149,7 @@ def save_rows(sql, params):
     try:
         return get_db().execute(sql, params), None
     except sqlite3.IntegrityError as problem:
-        return None, error("The database refused this: " + str(problem), 409)
+        return None, error(f"The database refused this: {problem}", 409)
 
 
 def check_table(table):
@@ -145,7 +172,7 @@ def read_rows(table):
     if problem:
         return problem
     # The table name is safe in the SQL text: it is one of the TABLES keys
-    rows = get_db().execute("SELECT * FROM " + table + " ORDER BY id").fetchall()
+    rows = get_db().execute(f"SELECT * FROM {table} ORDER BY id").fetchall()
     result = []
     for row in rows:
         item = dict(row)
@@ -164,12 +191,12 @@ def create_row(table):
     if problem:
         return problem
 
+    # For example: INSERT INTO categories (name, description) VALUES (?, ?)
     columns = ", ".join(values)
-    marks = ", ".join("?" for _ in values)
-    cursor, problem = save_rows(
-        "INSERT INTO " + table + " (" + columns + ") VALUES (" + marks + ")",
-        list(values.values()),
-    )
+    marks = ", ".join(["?"] * len(values))
+    sql = f"INSERT INTO {table} ({columns}) VALUES ({marks})"
+
+    cursor, problem = save_rows(sql, list(values.values()))
     if problem:
         return problem
     return jsonify({"id": cursor.lastrowid}), 201
@@ -185,11 +212,11 @@ def update_row(table, row_id):
     if problem:
         return problem
 
-    changes = ", ".join(name + " = ?" for name in values)
-    cursor, problem = save_rows(
-        "UPDATE " + table + " SET " + changes + " WHERE id = ?",
-        list(values.values()) + [row_id],
-    )
+    # For example: UPDATE categories SET name = ?, description = ? WHERE id = ?
+    changes = ", ".join(f"{name} = ?" for name in values)
+    sql = f"UPDATE {table} SET {changes} WHERE id = ?"
+
+    cursor, problem = save_rows(sql, list(values.values()) + [row_id])
     if problem:
         return problem
     if cursor.rowcount == 0:
@@ -206,7 +233,7 @@ def delete_row(table, row_id):
     if table == "users" and row_id == current_user()["id"]:
         return error("You cannot delete your own account.", 409)
 
-    cursor, problem = save_rows("DELETE FROM " + table + " WHERE id = ?", [row_id])
+    cursor, problem = save_rows(f"DELETE FROM {table} WHERE id = ?", [row_id])
     if problem:
         return problem
     if cursor.rowcount == 0:

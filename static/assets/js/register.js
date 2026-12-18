@@ -13,19 +13,25 @@ function showEventInfo() {
         info.textContent = "";
         return;
     }
-    info.textContent = formatDate(event.starts_at) + " · " + event.place + " · " +
-        formatPrice(event.price) + " · " + event.seats_left + " places free";
+    const parts = [
+        formatDate(event.starts_at),
+        event.place,
+        formatPrice(event.price),
+        `${event.seats_left} places free`
+    ];
+    info.textContent = parts.join(" · ");
 }
 
 async function loadUpcomingEvents() {
     try {
         upcomingEvents = await sendRequest("/api/events?when=upcoming");
     } catch (error) {
-        showAlert(formMessage, "Could not load events. " + error.message, "danger");
+        showAlert(formMessage, `Could not load events. ${error.message}`, "danger");
         return;
     }
     for (const event of upcomingEvents) {
-        const option = new Option(event.title + " (" + formatDate(event.starts_at) + ")", event.id);
+        const label = `${event.title} (${formatDate(event.starts_at)})`;
+        const option = new Option(label, event.id);
         option.disabled = event.seats_left <= 0;
         eventSelect.appendChild(option);
     }
@@ -39,7 +45,7 @@ async function loadUpcomingEvents() {
 
 function setFieldError(id, text) {
     document.getElementById(id).classList.toggle("is-invalid", text !== "");
-    document.getElementById(id + "Error").textContent = text;
+    document.getElementById(`${id}Error`).textContent = text;
 }
 
 eventForm.addEventListener("submit", async function (submitEvent) {
@@ -61,15 +67,17 @@ eventForm.addEventListener("submit", async function (submitEvent) {
         return;
     }
 
+    const url = `/api/events/${eventSelect.value}/registrations`;
+    const comment = document.getElementById("comment").value.trim();
+
     let registration;
     try {
-        registration = await sendRequest("/api/events/" + eventSelect.value + "/registrations", "POST",
-            { comment: document.getElementById("comment").value.trim() });
+        registration = await sendRequest(url, "POST", { comment: comment });
     } catch (error) {
         showAlert(formMessage, error.message, "danger");
         return;
     }
-    location.href = "confirmation.html?id=" + registration.id;
+    location.href = `confirmation.html?id=${registration.id}`;
 });
 
 eventSelect.addEventListener("change", showEventInfo);
@@ -78,8 +86,8 @@ accountReady.then(function (user) {
     if (!user.logged_in) {
         // A guest sees the form, but it is switched off until they log in
         document.getElementById("loginNotice").classList.remove("d-none");
-        document.getElementById("loginLink").href = "login.html?next=" +
-            encodeURIComponent("register.html" + location.search);
+        const backUrl = encodeURIComponent(`register.html${location.search}`);
+        document.getElementById("loginLink").href = `login.html?next=${backUrl}`;
         for (const element of eventForm.elements) {
             element.disabled = true;
         }
