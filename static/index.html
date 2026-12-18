@@ -71,17 +71,21 @@
             </section>
 
             <!-- The numbers come from the database (home.js, loadStats) -->
-            <section class="stats card border-0 mx-3 mx-lg-5 mb-5" aria-label="Campus Events in numbers">
-                <div class="row g-0 text-center">
-                    <div class="col-4 p-3">
+            <section class="row g-3 mt-1 mb-5" aria-label="Campus Events in numbers">
+                <div class="col-4">
+                    <div class="stat-card">
                         <span id="statEvents" class="stat-number">&ndash;</span>
                         <span class="stat-text">upcoming events</span>
                     </div>
-                    <div class="col-4 p-3 border-start">
+                </div>
+                <div class="col-4">
+                    <div class="stat-card">
                         <span id="statSeats" class="stat-number">&ndash;</span>
                         <span class="stat-text">free places</span>
                     </div>
-                    <div class="col-4 p-3 border-start">
+                </div>
+                <div class="col-4">
+                    <div class="stat-card">
                         <span id="statFree" class="stat-number">&ndash;</span>
                         <span class="stat-text">free entry events</span>
                     </div>
@@ -91,24 +95,28 @@
             <section class="mb-5">
                 <h2 class="section-title fw-bold fs-4 text-success-emphasis mb-4">Find something for you</h2>
                 <div class="row g-4">
-                    <div class="col-12 col-sm-6">
-                        <a class="category-card hover-card" href="events.html?category=1">
-                            <img src="assets/images/madk1d.jpg" alt="">
-                            <span class="category-text">
-                                <span class="d-block fs-4 fw-bold">Concerts</span>
-                                <span class="d-block mb-2">Live music and performances for students.</span>
-                                <span class="fw-bold small">See concerts &rarr;</span>
-                            </span>
+                    <div class="col-12 col-md-6">
+                        <a class="card category-card hover-card h-100" href="events.html?category=1">
+                            <div class="ratio ratio-16x9 overflow-hidden">
+                                <img class="object-fit-cover category-face" src="assets/images/madk1d.jpg" alt="Madk1d">
+                            </div>
+                            <div class="card-body d-flex flex-column p-4">
+                                <h3 class="fw-bold fs-4 mb-2">Concerts</h3>
+                                <p class="mb-3">Rap, pop and alternative music live in Almaty: Madk1d, Tyomny Prince, Dora, JOJI and The Neighbourhood.</p>
+                                <span class="category-link mt-auto">See all concerts &rarr;</span>
+                            </div>
                         </a>
                     </div>
-                    <div class="col-12 col-sm-6">
-                        <a class="category-card hover-card" href="events.html?category=2">
-                            <img src="assets/images/volleyball-day.jpeg" alt="">
-                            <span class="category-text">
-                                <span class="d-block fs-4 fw-bold">Sports</span>
-                                <span class="d-block mb-2">Basketball, volleyball and active campus events.</span>
-                                <span class="fw-bold small">See sports events &rarr;</span>
-                            </span>
+                    <div class="col-12 col-md-6">
+                        <a class="card category-card hover-card h-100" href="events.html?category=2">
+                            <div class="ratio ratio-16x9 overflow-hidden">
+                                <img class="object-fit-cover" src="assets/images/volleyball-day.jpeg" alt="Volleyball ball">
+                            </div>
+                            <div class="card-body d-flex flex-column p-4">
+                                <h3 class="fw-bold fs-4 mb-2">Sports</h3>
+                                <p class="mb-3">Media Basket show game, Volleyball Day on campus and the Almaty Marathon.</p>
+                                <span class="category-link mt-auto">See all sports events &rarr;</span>
+                            </div>
                         </a>
                     </div>
                 </div>
