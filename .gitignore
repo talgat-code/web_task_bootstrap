@@ -1,0 +1,13 @@
+# Database with the users' data: created by "flask --app app init-db"
+campus_events.db
+
+# Photos uploaded by users
+static/uploads/*
+!static/uploads/.gitkeep
+
+__pycache__/
+.venv/
+venv/
+.env
+.vscode/
+.idea/

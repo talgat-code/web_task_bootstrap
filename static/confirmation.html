@@ -31,17 +31,10 @@
                                 <a class="nav-link text-success-emphasis fw-bold" href="events.html">Events</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-success-emphasis fw-bold" href="register.html">Register</a>
+                                <a class="nav-link text-success-emphasis fw-bold" href="register.html" aria-current="page">Register</a>
                             </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-success-emphasis fw-bold" href="#" id="communityMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Community</a>
-                                <ul class="dropdown-menu border-success-subtle" aria-labelledby="communityMenu">
-                                    <li><a class="dropdown-item" href="users.html">Users</a></li>
-                                    <li><a class="dropdown-item" href="posts.html">Posts</a></li>
-                                </ul>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-success-emphasis fw-bold" href="javascript-tasks.html">JS Tasks</a>
+                            <li class="nav-item d-none" id="adminItem">
+                                <a class="nav-link text-success-emphasis fw-bold" href="admin.html">Admin</a>
                             </li>
                             <li class="nav-item mt-2 mt-lg-0">
                                 <a class="btn btn-success btn-sm" id="accountLink" href="profile.html">Create Account</a>
@@ -58,13 +51,20 @@
                         <div class="card-body p-4 p-md-5">
                             <p class="fs-1 fw-bold text-success mb-2" aria-hidden="true">&#10003;</p>
                             <h1 class="fw-bold text-success-emphasis mb-3">Registration Form Completed</h1>
-                            <p class="mb-4">Thank you for completing the event registration form.</p>
+                            <p class="mb-3">Thank you! Your place is saved.</p>
+                            <div id="confirmMessage"></div>
+                            <dl id="confirmDetails" class="row mb-4 d-none">
+                                <dt class="col-sm-3">Event</dt><dd class="col-sm-9" id="confirmEvent"></dd>
+                                <dt class="col-sm-3">Date</dt><dd class="col-sm-9" id="confirmDate"></dd>
+                                <dt class="col-sm-3">Place</dt><dd class="col-sm-9" id="confirmPlace"></dd>
+                                <dt class="col-sm-3">Number</dt><dd class="col-sm-9" id="confirmNumber"></dd>
+                            </dl>
 
                             <section class="bg-warning bg-opacity-10 p-4 mb-4">
                                 <h2 class="h4 fw-bold text-success-emphasis mb-3">What happens next?</h2>
                                 <ol class="ps-3 mb-0">
                                     <li class="mb-2">Check the event date, time and location.</li>
-                                    <li class="mb-2">Save the event details so you can find them later.</li>
+                                    <li class="mb-2">You can see or cancel the registration in your profile.</li>
                                     <li class="mb-2">Bring your student ID if required.</li>
                                     <li>Arrive 15 minutes before the event starts.</li>
                                 </ol>
@@ -72,7 +72,7 @@
 
                             <div class="d-flex flex-wrap gap-3">
                                 <a class="btn btn-success fw-bold rounded-1 px-3 py-2" href="events.html">View Events</a>
-                                <a class="btn btn-outline-success fw-bold rounded-1 px-3 py-2" href="index.html">Back to Home</a>
+                                <a class="btn btn-outline-success fw-bold rounded-1 px-3 py-2" href="profile.html">My Events</a>
                             </div>
                         </div>
                     </section>
@@ -81,9 +81,11 @@
         </main>
         <footer class="bg-success-subtle text-success-emphasis text-center py-4 mt-auto border-top border-success-subtle">
             <p class="mb-0">Campus Events</p>
-            <p class="mb-0">Made by Talgat and Daulet</p>
+            <p class="mb-0">Made by Talgat</p>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="assets/js/api.js"></script>
         <script src="assets/js/header.js"></script>
+        <script src="assets/js/confirmation.js"></script>
     </body>
 </html>

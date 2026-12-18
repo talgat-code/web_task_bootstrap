@@ -1,0 +1,85 @@
+/* Home page design switcher (see assets/js/home.js).
+   body[data-look="day"]   - the normal green Campus Events design
+   body[data-look="night"] - the same layout as a dark concert stage.
+   The green brand colour, logo and layout stay, so the site is still recognisable. */
+
+body {
+    --look-heading-font: inherit;
+    --look-hero-size: 3rem;
+    --look-card-radius: 0;
+    transition: background-color 0.4s, color 0.4s;
+}
+
+/* The switcher button of the chosen design looks pressed */
+.btn-outline-success[aria-pressed="true"] {
+    background-color: var(--bs-success) !important;
+    color: #fff !important;
+}
+
+.hero-title {
+    font-family: var(--look-heading-font);
+    font-size: var(--look-hero-size);
+}
+
+/* ---------- Concert Night ---------- */
+
+body[data-look="night"] {
+    --look-heading-font: Georgia, "Times New Roman", serif;
+    --look-hero-size: 3.6rem;
+    --look-card-radius: 0.75rem;
+    background-color: #111413 !important;
+    color: #e9ecef;
+}
+
+body[data-look="night"] h1,
+body[data-look="night"] h2,
+body[data-look="night"] h3 {
+    font-family: var(--look-heading-font);
+}
+
+body[data-look="night"] .text-success-emphasis {
+    color: #8fd19e !important;   /* the same green, lighter so it reads on black */
+}
+
+/* The hero gets the dark guitar picture as its background */
+body[data-look="night"] .hero {
+    background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.75)),
+                url("../assets/images/bg-guitar.jpg") center / cover !important;
+    border: 1px solid #2c3a31;
+}
+
+body[data-look="night"] .hero-picture {
+    --bs-aspect-ratio: 100%;     /* a taller picture: square instead of 4:3 */
+    box-shadow: 0 0 40px rgba(255, 170, 60, 0.35);   /* warm stage light */
+}
+
+body[data-look="night"] .card,
+body[data-look="night"] #nextEvent {
+    background-color: #1c211e !important;
+    color: #e9ecef;
+    border-color: #2c3a31 !important;
+    border-radius: var(--look-card-radius) !important;
+    overflow: hidden;
+}
+
+body[data-look="night"] header,
+body[data-look="night"] header .navbar {
+    background-color: #0b0d0c !important;
+    border-color: #2c3a31 !important;
+}
+
+body[data-look="night"] .btn-outline-success {
+    background-color: transparent !important;
+    color: #8fd19e;
+}
+
+body[data-look="night"] footer {
+    background-color: #0b0d0c !important;
+    color: #8fd19e !important;
+    border-color: #2c3a31 !important;
+}
+
+@media (max-width: 575px) {
+    body { --look-hero-size: 2.2rem; }
+    body[data-look="night"] { --look-hero-size: 2.5rem; }
+}
