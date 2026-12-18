@@ -1,0 +1,452 @@
+/* Event details page: written by hand, without Bootstrap.
+   Uses CSS variables, Flexbox (header, actions, reviews), Grid (hero, facts,
+   extras) and media queries (mobile first: one column, more from 768px).
+   The colours repeat the Bootstrap green theme of the other pages. */
+
+:root {
+    --green: #198754;
+    --green-dark: #0a3622;
+    --green-light: #d1e7dd;
+    --warm-light: #fff8e1;
+    --warm-border: #ffe69c;
+    --page-bg: #e9ecef;
+    --text: #212529;
+    --muted: #6c757d;
+    --white: #ffffff;
+    --space: 1rem;
+    --page-width: 1140px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;   /* footer stays at the bottom */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+    color: var(--text);
+    background-color: var(--page-bg);
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+a {
+    color: var(--green-dark);
+}
+
+.hidden,
+.d-none {
+    display: none !important;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+}
+
+.skip-link:focus {
+    left: var(--space);
+    top: var(--space);
+    padding: 0.5rem 1rem;
+    background: var(--white);
+}
+
+/* ---------- header (Flexbox) ---------- */
+
+.site-header {
+    background-color: var(--white);
+    border-bottom: 1px solid #dee2e6;
+}
+
+.header-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--space);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    text-decoration: none;
+}
+
+.menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+}
+
+.menu a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.menu a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.3rem;
+}
+
+/* ---------- buttons ---------- */
+
+.button {
+    display: inline-block;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--green);
+    border-radius: 0.375rem;
+    background-color: var(--green);
+    color: var(--white) !important;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #157347;
+}
+
+.button-small {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+    outline: 3px solid #75b798;
+    outline-offset: 2px;
+}
+
+/* ---------- page ---------- */
+
+.page {
+    flex-grow: 1;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--space);
+}
+
+.back-link {
+    font-weight: 600;
+}
+
+.panel {
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--white);
+    border: 1px solid #dee2e6;
+}
+
+.panel h2 {
+    margin-top: 0;
+    color: var(--green-dark);
+    font-size: 1.4rem;
+}
+
+/* ---------- hero (Grid) ---------- */
+
+.event-hero {
+    display: grid;
+    grid-template-columns: 1fr;          /* phones: poster above the text */
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background: linear-gradient(rgba(255, 248, 225, 0.94), rgba(255, 248, 225, 0.94)),
+                url("../assets/images/bg-acoustic.jpg") center / cover;
+    border-left: 4px solid var(--warm-border);
+}
+
+.poster img {
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.event-main h1 {
+    margin: 0.25rem 0;
+    font-size: 2.2rem;
+    color: var(--green-dark);
+}
+
+.badge {
+    display: inline-block;
+    margin: 0;
+    padding: 0.2rem 0.6rem;
+    background-color: var(--green-light);
+    color: var(--green-dark);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.rating {
+    margin: 0;
+    color: #8a5a00;
+    font-weight: 600;
+}
+
+.lead {
+    font-size: 1.1rem;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.fact {
+    padding: 0.75rem;
+    background-color: var(--white);
+    border-top: 3px solid var(--green);
+}
+
+.fact dt {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.fact dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space);
+}
+
+.status {
+    margin: 0;
+    font-weight: 600;
+    color: var(--green-dark);
+}
+
+.programme {
+    padding-left: 1.2rem;
+    margin: 0;
+}
+
+.programme li {
+    margin-bottom: 0.35rem;
+}
+
+/* ---------- weather and music (Grid) ---------- */
+
+.extras {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 1.5rem;
+}
+
+.weather {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.weather-temp {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--green-dark);
+}
+
+.source {
+    margin-bottom: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.tracks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.track {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+}
+
+.track img {
+    grid-row: span 2;
+    width: 56px;
+    height: 56px;
+}
+
+.track audio {
+    width: 100%;
+    height: 32px;
+}
+
+/* ---------- reviews (Flexbox) ---------- */
+
+.reviews-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.review-list {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.review-side {
+    flex: 1;
+}
+
+.review {
+    padding: 1rem;
+    background-color: var(--warm-light);
+    border-left: 4px solid var(--warm-border);
+}
+
+.review-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.review-stars {
+    color: #8a5a00;
+    letter-spacing: 0.1rem;
+}
+
+.review p {
+    margin: 0.4rem 0 0;
+}
+
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.review-form textarea {
+    width: 100%;
+    padding: 0.5rem;
+    font: inherit;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+}
+
+.stars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #ced4da;
+}
+
+.alert {
+    margin: 0.5rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+}
+
+.alert-danger  { background: #f8d7da; border-color: #f1aeb5; color: #58151c; }
+.alert-success { background: #d1e7dd; border-color: #a3cfbb; color: #0a3622; }
+.alert-warning { background: #fff3cd; border-color: #ffe69c; color: #664d03; }
+.alert-info    { background: #cff4fc; border-color: #9eeaf9; color: #055160; }
+
+/* ---------- footer ---------- */
+
+.site-footer {
+    padding: 1.5rem;
+    text-align: center;
+    background-color: var(--green-light);
+    color: var(--green-dark);
+    border-top: 1px solid #a3cfbb;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+/* ---------- media queries ---------- */
+
+/* Tablets: poster and text side by side, weather and music side by side */
+@media (min-width: 768px) {
+    .page {
+        padding: 1.5rem 3rem;
+    }
+
+    .event-hero {
+        grid-template-columns: minmax(220px, 1fr) 2fr;
+        padding: 2rem;
+    }
+
+    .extras {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Laptops: the review form moves next to the list */
+@media (min-width: 992px) {
+    .reviews-layout {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .event-main h1 {
+        font-size: 2.8rem;
+    }
+}
+
+/* Small phones: the menu goes under the logo, as a full row */
+@media (max-width: 575px) {
+    .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .event-main h1 {
+        font-size: 1.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+    }
+}

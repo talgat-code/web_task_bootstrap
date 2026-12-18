@@ -6,6 +6,7 @@
         <title>Campus Events | Home</title>
         <link rel="icon" type="image/png" href="assets/images/logo.png">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="css/home.css">
         <meta name="description" content="Discover concerts and sports events in Almaty with Campus Events.">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body-secondary">
@@ -33,15 +34,8 @@
                             <li class="nav-item">
                                 <a class="nav-link text-success-emphasis fw-bold" href="register.html">Register</a>
                             </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-success-emphasis fw-bold" href="#" id="communityMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Community</a>
-                                <ul class="dropdown-menu border-success-subtle" aria-labelledby="communityMenu">
-                                    <li><a class="dropdown-item" href="users.html">Users</a></li>
-                                    <li><a class="dropdown-item" href="posts.html">Posts</a></li>
-                                </ul>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-success-emphasis fw-bold" href="javascript-tasks.html">JS Tasks</a>
+                            <li class="nav-item d-none" id="adminItem">
+                                <a class="nav-link text-success-emphasis fw-bold" href="admin.html">Admin</a>
                             </li>
                             <li class="nav-item mt-2 mt-lg-0">
                                 <a class="btn btn-success btn-sm" id="accountLink" href="profile.html">Create Account</a>
@@ -52,29 +46,29 @@
             </nav>
         </header>
         <main class="container flex-grow-1 px-lg-5 py-4" id="main-content">
-            <section class="mb-5 p-4 p-lg-5 rounded-2 bg-warning bg-opacity-10">
+            <!-- Design switcher: home.js changes colours, fonts, images, sizes and texts -->
+            <section class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3" aria-label="Page design">
+                <span class="small fw-bold text-success-emphasis">Page design:</span>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-success btn-sm" data-look="day" aria-pressed="true">Campus Day</button>
+                    <button type="button" class="btn btn-outline-success btn-sm" data-look="night" aria-pressed="false">Concert Night</button>
+                </div>
+            </section>
+            <section class="hero mb-5 p-4 p-lg-5 rounded-2 bg-warning bg-opacity-10">
                 <div class="row align-items-center g-4">
                     <div class="col-12 col-lg-6">
-                        <div>
-                            <h1 class="display-5 fw-bold text-success-emphasis mb-4">Campus life starts here</h1>
-                            <p class="fs-5 lh-lg">
-                                Discover concerts and sports events in Almaty. Choose an event, learn the details and complete a simple registration form.
-                            </p>
-                            <div class="d-flex flex-wrap gap-3">
-                                <a class="btn btn-success btn-lg fw-bold rounded-1 mt-3" href="events.html">
-                                    Explore Events
-                                </a>
-                                <div class="bg-white rounded-1 mt-3">
-                                    <a class="btn btn-outline-success btn-lg fw-bold rounded-1" href="register.html">
-                                        Register Now
-                                    </a>
-                                </div>
-                            </div>
+                        <h1 id="heroTitle" class="hero-title display-5 fw-bold text-success-emphasis mb-4">Campus life starts here</h1>
+                        <p id="heroText" class="fs-5 lh-lg">
+                            Discover concerts and sports events in Almaty. Choose an event, learn the details and complete a simple registration form.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a class="btn btn-success btn-lg fw-bold rounded-1 mt-3" href="events.html">Explore Events</a>
+                            <a class="btn btn-outline-success btn-lg fw-bold rounded-1 mt-3 bg-white" href="register.html">Register Now</a>
                         </div>
                     </div>
                     <div class="col-12 col-lg-6">
-                        <div class="ratio ratio-4x3 overflow-hidden">
-                            <img class="w-100 h-auto" src="assets/images/tyomny-prince.webp" alt="Tyomny Prince concert poster">
+                        <div class="ratio ratio-4x3 overflow-hidden hero-picture">
+                            <img id="heroImage" class="object-fit-cover" src="assets/images/tyomny-prince.webp" alt="Concert on campus">
                         </div>
                     </div>
                 </div>
@@ -83,20 +77,20 @@
                 <h2 class="fw-bold fs-4 text-success-emphasis mb-4">Find something for you</h2>
                 <div class="row g-4">
                     <div class="col-12 col-sm-6">
-                        <article class="card h-100 rounded-0">
+                        <a class="card h-100 rounded-0 text-decoration-none" href="events.html?category=1">
                             <div class="card-body p-4">
                                 <h3 class="fw-bold fs-5 mb-3">Concerts</h3>
-                                <p>Live music and performances for students.</p>
+                                <p class="mb-0">Live music and performances for students.</p>
                             </div>
-                        </article>
+                        </a>
                     </div>
                     <div class="col-12 col-sm-6">
-                        <article class="card h-100 rounded-0">
+                        <a class="card h-100 rounded-0 text-decoration-none" href="events.html?category=2">
                             <div class="card-body p-4">
                                 <h3 class="fw-bold fs-5 mb-3">Sports</h3>
-                                <p>Basketball, volleyball and active campus events.</p>
+                                <p class="mb-0">Basketball, volleyball and active campus events.</p>
                             </div>
-                        </article>
+                        </a>
                     </div>
                 </div>
             </section>
@@ -107,8 +101,8 @@
                         <article class="card h-100 rounded-0">
                             <div class="card-body p-4">
                                 <span class="d-block fs-3 fw-bold mb-2 text-success">1</span>
-                                <h3 class="fw-bold fs-5 mb-3">Choose an event</h3>
-                                <p>Open the event list and choose an activity.</p>
+                                <h3 class="fw-bold fs-5 mb-3">Create an account</h3>
+                                <p class="mb-0">Sign up once with your photo and a few words about you.</p>
                             </div>
                         </article>
                     </div>
@@ -116,8 +110,8 @@
                         <article class="card h-100 rounded-0">
                             <div class="card-body p-4">
                                 <span class="d-block fs-3 fw-bold mb-2 text-success">2</span>
-                                <h3 class="fw-bold fs-5 mb-3">Read the details</h3>
-                                <p>Check the date, time, place and programme.</p>
+                                <h3 class="fw-bold fs-5 mb-3">Choose an event</h3>
+                                <p class="mb-0">Check the date, place, programme and free places.</p>
                             </div>
                         </article>
                     </div>
@@ -125,32 +119,30 @@
                         <article class="card h-100 rounded-0">
                             <div class="card-body p-4">
                                 <span class="d-block fs-3 fw-bold mb-2 text-success">3</span>
-                                <h3 class="fw-bold fs-5 mb-3">Complete the form</h3>
-                                <p>Enter your details on the registration page.</p>
+                                <h3 class="fw-bold fs-5 mb-3">Register</h3>
+                                <p class="mb-0">Your place is saved. You can cancel it in your profile.</p>
                             </div>
                         </article>
                     </div>
                 </div>
             </section>
-            <section class="mb-5">
-                <h2 class="fw-bold fs-4 text-success-emphasis mb-4">Next campus event</h2>
-                <article class="card overflow-hidden bg-white border rounded-0 border-start border-success">
+            <section class="mb-5" aria-live="polite">
+                <h2 id="nextTitle" class="fw-bold fs-4 text-success-emphasis mb-4">Next campus event</h2>
+                <div id="nextMessage"></div>
+                <article id="nextEvent" class="card overflow-hidden bg-white border rounded-0 border-start border-success d-none">
                     <div class="row g-0">
                         <div class="col-12 col-sm-5">
                             <div class="ratio ratio-4x3">
-                                <img src="assets/images/tyomny-prince.webp" alt="Tyomny Prince concert poster" class="object-fit-cover">
+                                <img id="nextImage" src="" alt="" class="object-fit-cover">
                             </div>
                         </div>
                         <div class="col-12 col-sm-7 p-4">
-                            <h3 class="fw-bold fs-5 mb-3">Tyomny Prince Concert</h3>
-                            <p class="mb-2">Live music, atmospheric lighting and an evening with friends.</p>
-                            <p class="mb-2"><strong>Date:</strong> 24 September 2026</p>
-                            <p class="mb-2"><strong>Time:</strong> 14:00-16:00</p>
-                            <p class="mb-2"><strong>Place:</strong> Concert Hall</p>
-                            <p class="mb-2"><strong>Price:</strong> 14 000 ₸</p>
-                            <a class="btn btn-success mt-3" href="event-details.html#tyomny-prince-concert">
-                                View Details
-                            </a>
+                            <h3 id="nextName" class="fw-bold fs-5 mb-3"></h3>
+                            <p id="nextDescription" class="mb-2"></p>
+                            <p class="mb-2"><strong>Date:</strong> <span id="nextDate"></span></p>
+                            <p class="mb-2"><strong>Place:</strong> <span id="nextPlace"></span></p>
+                            <p class="mb-2"><strong>Price:</strong> <span id="nextPrice"></span></p>
+                            <a id="nextLink" class="btn btn-success mt-3" href="#">View Details</a>
                         </div>
                     </div>
                 </article>
@@ -158,9 +150,11 @@
         </main>
         <footer class="bg-success-subtle text-success-emphasis text-center py-4 mt-auto border-top border-success-subtle">
             <p class="mb-0">Campus Events</p>
-            <p class="mb-0">Made by Talgat and Daulet</p>
+            <p class="mb-0">Made by Talgat</p>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="assets/js/api.js"></script>
         <script src="assets/js/header.js"></script>
+        <script src="assets/js/home.js"></script>
     </body>
 </html>

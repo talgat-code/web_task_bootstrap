@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Campus Events | Event Details</title>
+        <link rel="icon" type="image/png" href="assets/images/logo.png">
+        <meta name="description" content="Details, programme and reviews of a Campus Events event in Almaty.">
+        <!-- This page uses only our own CSS (no Bootstrap): Flexbox, Grid and media queries -->
+        <link rel="stylesheet" href="css/event-page.css">
+    </head>
+    <body>
+        <a class="skip-link" href="#main-content">Skip to content</a>
+        <header class="site-header">
+            <div class="header-inner">
+                <a class="brand" href="index.html">
+                    <img src="assets/images/logo.png" alt="Campus Events logo" width="42" height="42">
+                    <span>Campus Events</span>
+                </a>
+                <nav aria-label="Main navigation">
+                    <ul class="menu">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="events.html" aria-current="page">Events</a></li>
+                        <li><a href="register.html">Register</a></li>
+                        <li id="adminItem" class="d-none"><a href="admin.html">Admin</a></li>
+                        <li><a class="button button-small" id="accountLink" href="profile.html">Create Account</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main class="page" id="main-content">
+            <p><a class="back-link" href="events.html">&larr; Back to Events</a></p>
+            <div id="pageMessage"></div>
+
+            <article id="eventArea" class="hidden">
+                <section class="event-hero">
+                    <div class="poster">
+                        <img id="eventImage" src="" alt="">
+                    </div>
+                    <div class="event-main">
+                        <p id="eventCategory" class="badge"></p>
+                        <h1 id="eventTitle"></h1>
+                        <p id="eventRating" class="rating"></p>
+                        <p id="eventDescription" class="lead"></p>
+
+                        <dl class="facts">
+                            <div class="fact"><dt>Date</dt><dd id="eventDate"></dd></div>
+                            <div class="fact"><dt>Duration</dt><dd id="eventDuration"></dd></div>
+                            <div class="fact"><dt>Place</dt><dd id="eventPlace"></dd></div>
+                            <div class="fact"><dt>Price</dt><dd id="eventPrice"></dd></div>
+                            <div class="fact"><dt>Age limit</dt><dd id="eventAge"></dd></div>
+                            <div class="fact"><dt>Free places</dt><dd id="eventSeats"></dd></div>
+                        </dl>
+
+                        <div class="actions">
+                            <a id="registerButton" class="button" href="#">Register</a>
+                            <p id="registerStatus" class="status"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Programme</h2>
+                    <ul id="programme" class="programme"></ul>
+                </section>
+
+                <!-- Data from public APIs: Open-Meteo (weather) and iTunes Search (music) -->
+                <div class="extras">
+                    <section class="panel">
+                        <h2>Weather in Almaty</h2>
+                        <div id="weather" class="weather"><p class="muted">Loading the weather...</p></div>
+                        <p class="source">Data: Open-Meteo.com</p>
+                    </section>
+                    <section id="musicPanel" class="panel hidden">
+                        <h2>Listen before you go</h2>
+                        <ul id="tracks" class="tracks"></ul>
+                        <p class="source">30-second previews from the iTunes Search API</p>
+                    </section>
+                </div>
+
+                <section class="panel">
+                    <h2>Reviews</h2>
+                    <div class="reviews-layout">
+                        <div id="reviewList" class="review-list"></div>
+                        <div class="review-side">
+                            <p id="reviewNote" class="muted"></p>
+                            <form id="reviewForm" class="review-form hidden" novalidate>
+                                <fieldset class="stars">
+                                    <legend>Your rating</legend>
+                                    <label><input type="radio" name="rating" value="5"> 5</label>
+                                    <label><input type="radio" name="rating" value="4"> 4</label>
+                                    <label><input type="radio" name="rating" value="3"> 3</label>
+                                    <label><input type="radio" name="rating" value="2"> 2</label>
+                                    <label><input type="radio" name="rating" value="1"> 1</label>
+                                </fieldset>
+                                <label for="reviewText">Your review</label>
+                                <textarea id="reviewText" rows="4" maxlength="1000"></textarea>
+                                <div id="reviewMessage"></div>
+                                <button type="submit" class="button">Send Review</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </article>
+        </main>
+
+        <footer class="site-footer">
+            <p>Campus Events</p>
+            <p>Made by Talgat</p>
+        </footer>
+
+        <template id="reviewTemplate">
+            <article class="review">
+                <div class="review-head">
+                    <strong class="review-author"></strong>
+                    <span class="review-stars"></span>
+                </div>
+                <p class="review-text"></p>
+                <p class="review-date muted"></p>
+            </article>
+        </template>
+
+        <script src="assets/js/api.js"></script>
+        <script src="assets/js/header.js"></script>
+        <script src="assets/js/event-details.js"></script>
+    </body>
+</html>

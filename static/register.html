@@ -33,15 +33,8 @@
                             <li class="nav-item">
                                 <a class="nav-link text-success-emphasis fw-bold" href="register.html" aria-current="page">Register</a>
                             </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-success-emphasis fw-bold" href="#" id="communityMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Community</a>
-                                <ul class="dropdown-menu border-success-subtle" aria-labelledby="communityMenu">
-                                    <li><a class="dropdown-item" href="users.html">Users</a></li>
-                                    <li><a class="dropdown-item" href="posts.html">Posts</a></li>
-                                </ul>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-success-emphasis fw-bold" href="javascript-tasks.html">JS Tasks</a>
+                            <li class="nav-item d-none" id="adminItem">
+                                <a class="nav-link text-success-emphasis fw-bold" href="admin.html">Admin</a>
                             </li>
                             <li class="nav-item mt-2 mt-lg-0">
                                 <a class="btn btn-success btn-sm" id="accountLink" href="profile.html">Create Account</a>
@@ -54,39 +47,41 @@
         <main class="container flex-grow-1 px-lg-5 py-4" id="main-content">
             <section class="mb-5 p-4 border-start border-4 bg-warning bg-opacity-10 border-warning-subtle">
                 <h1 class="fw-bold text-success-emphasis mb-3">Register for an Event</h1>
-                <p>Choose an event and enter your contact information to complete the registration form.</p>
+                <p class="mb-0">Choose an event and confirm your registration. Your place is saved in the database.</p>
             </section>
             <section class="row align-items-start mb-5 g-4">
                 <div class="col-12 col-lg-8 order-1 order-sm-2 order-lg-1">
-                    <form class="card card-body p-4" action="confirmation.html" method="get">
+                    <div id="loginNotice" class="alert alert-warning d-none" role="status">
+                        Please <a id="loginLink" class="alert-link" href="login.html">log in</a> or
+                        <a class="alert-link" href="profile.html">create an account</a> to register for an event.
+                    </div>
+                    <form id="eventForm" class="card card-body p-4" novalidate>
                         <fieldset class="mb-4">
-                            <legend class="float-none fs-5 fw-bold mb-3">Personal information</legend>
-                            <label for="full-name" class="form-label">Full name</label>
-                            <input type="text" id="full-name" name="full-name" required class="form-control mb-3" autocomplete="name">
-                            <label for="email" class="form-label">Email address</label>
-                            <input type="email" id="email" name="email" required class="form-control mb-3" autocomplete="email">
+                            <legend class="float-none fs-5 fw-bold mb-3">Your account</legend>
+                            <label for="accountName" class="form-label">Username</label>
+                            <input type="text" id="accountName" class="form-control mb-3" readonly>
+                            <label for="accountEmail" class="form-label">Email address</label>
+                            <input type="email" id="accountEmail" class="form-control mb-3" readonly>
                         </fieldset>
                         <fieldset class="mb-4">
                             <legend class="float-none fs-5 fw-bold mb-3">Event information</legend>
                             <label for="event" class="form-label">Choose an event</label>
-                            <select id="event" name="event" required class="form-select mb-3">
+                            <select id="event" class="form-select" required>
                                 <option value="">Select an event</option>
-                                <option value="tyomny-prince">Tyomny Prince Concert</option>
-                                <option value="dora">Dora Concert</option>
-                                <option value="madk1d">Madk1d Concert</option>
-                                <option value="media-basket">Media Basket</option>
-                                <option value="volleyball-day">Volleyball Day</option>
-                                <option value="almaty-marathon">Almaty Marathon</option>
                             </select>
+                            <span id="eventError" class="invalid-feedback d-block mb-3"></span>
+                            <p id="eventInfo" class="small text-muted"></p>
                             <label for="comment" class="form-label">Comment</label>
-                            <textarea id="comment" name="comment" rows="4" placeholder="Add a comment if needed" class="form-control mb-3"></textarea>
+                            <textarea id="comment" rows="4" maxlength="500" placeholder="Add a comment if needed" class="form-control mb-3"></textarea>
                         </fieldset>
-                        <div class="form-check mb-4">
-                            <input type="checkbox" name="agreement" required class="form-check-input" id="agreement">
+                        <div class="form-check mb-1">
+                            <input type="checkbox" class="form-check-input" id="agreement">
                             <label class="form-check-label" for="agreement">
                                 I confirm that the entered information is correct.
                             </label>
                         </div>
+                        <span id="agreementError" class="invalid-feedback d-block mb-3"></span>
+                        <div id="formMessage" class="mb-3"></div>
                         <button type="submit" class="btn btn-success align-self-start">
                             Complete Registration
                         </button>
@@ -98,12 +93,12 @@
                         <p>Registration takes only a few minutes.</p>
                         <ul>
                             <li>Check the event date and time.</li>
-                            <li>Enter an email address you can access.</li>
+                            <li>Log in with your account first.</li>
                             <li>Arrive 15 minutes before the event.</li>
                             <li>Bring your student ID if required.</li>
                         </ul>
                         <h3 class="fw-bold fs-5 mb-3">Event prices</h3>
-                        <p>Concert prices are shown in the event list and event details.</p>
+                        <p>Prices and free places are shown in the event list and on each event page.</p>
                         <a class="btn btn-outline-success mt-3" href="events.html">
                             View Event List
                         </a>
@@ -113,9 +108,11 @@
         </main>
         <footer class="bg-success-subtle text-success-emphasis text-center py-4 mt-auto border-top border-success-subtle">
             <p class="mb-0">Campus Events</p>
-            <p class="mb-0">Made by Talgat and Daulet</p>
+            <p class="mb-0">Made by Talgat</p>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="assets/js/api.js"></script>
         <script src="assets/js/header.js"></script>
+        <script src="assets/js/register.js"></script>
     </body>
 </html>
