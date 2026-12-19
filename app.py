@@ -5,29 +5,37 @@
 import base64
 import os
 import re
-import sqlite3
-import uuid
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
-from flask import Flask, current_app, jsonify, request, send_from_directory, session
+import psycopg
+from dotenv import load_dotenv
+from flask import Flask, jsonify, request, send_from_directory, session
+from flask.json.provider import DefaultJSONProvider
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from database import BASE_DIR, close_db, get_db, init_db
+from database import close_db, get_db, init_db, tables_exist
 from admin_api import admin_bp
 from helpers import current_user, error, login_required
 
-# On Vercel the project folder is read-only: only /tmp can be written.
-# /tmp is cleared from time to time, so there the demo data comes back.
-if os.environ.get("VERCEL"):
-    DATA_DIR = "/tmp"
-else:
-    DATA_DIR = BASE_DIR
+# DATABASE_URL and SECRET_KEY come from the .env file on this computer
+# and from the Environment Variables of the project on Vercel
+load_dotenv()
+
+
+class JSONProvider(DefaultJSONProvider):
+    # Dates go to the browser as "2027-07-25 19:00", the format the JS expects
+    @staticmethod
+    def default(value):
+        if isinstance(value, datetime):
+            return value.strftime("%Y-%m-%d %H:%M")
+        return DefaultJSONProvider.default(value)
+
 
 app = Flask(__name__, static_folder="static", static_url_path="")
-app.config["DATABASE"] = os.path.join(DATA_DIR, "campus_events.db")
+app.json = JSONProvider(app)
+app.config["DATABASE_URL"] = os.environ.get("DATABASE_URL")
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["UPLOAD_DIR"] = os.path.join(DATA_DIR, "uploads")
 app.json.sort_keys = False   # keep the column order of admin_api.TABLES in JSON
 app.teardown_appcontext(close_db)
 
@@ -38,9 +46,10 @@ EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 # ---------- small helpers ----------
 
-def now_text():
-    # Same format as events.starts_at, so the two can be compared as text
-    return datetime.now().strftime("%Y-%m-%d %H:%M")
+def almaty_now():
+    # Kazakhstan is UTC+5. The servers of Vercel and Supabase run in UTC,
+    # so the local time is counted here and not taken from the computer.
+    return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=5)
 
 
 def count_words(text):
@@ -73,19 +82,14 @@ def home():
 # ---------- events ----------
 
 # Every event comes with its category name, free places and average rating.
-# Free places are counted, not stored: capacity minus active registrations.
+# Free places are counted by the SQL function get_free_places (schema.sql).
 EVENT_SELECT = """
     SELECT
         e.*,
         c.name AS category,
-        e.capacity - (
-            SELECT COUNT(*)
-            FROM registrations r
-            WHERE r.event_id = e.id
-              AND r.status = 'active'
-        ) AS seats_left,
+        get_free_places(e.id) AS seats_left,
         (
-            SELECT ROUND(AVG(rev.rating), 1)
+            SELECT ROUND(AVG(rev.rating), 1)::FLOAT
             FROM reviews rev
             WHERE rev.event_id = e.id
         ) AS rating
@@ -96,23 +100,18 @@ EVENT_SELECT = """
 
 def event_to_dict(row):
     event = dict(row)
-    event["is_past"] = event["starts_at"] < now_text()
+    event["is_past"] = event["starts_at"] < almaty_now()
     return event
 
 
 def find_event(event_id):
-    sql = EVENT_SELECT + "WHERE e.id = ?"
+    sql = EVENT_SELECT + "WHERE e.id = %s"
     return get_db().execute(sql, (event_id,)).fetchone()
 
 
 @app.get("/api/categories")
 def list_categories():
-    sql = """
-        SELECT *
-        FROM categories
-        ORDER BY name
-    """
-    rows = get_db().execute(sql).fetchall()
+    rows = get_db().execute("SELECT * FROM categories ORDER BY name").fetchall()
     return jsonify([dict(row) for row in rows])
 
 
@@ -124,37 +123,37 @@ def list_events():
 
     search = request.args.get("search", "").strip()
     if search:
-        conditions.append("(e.title LIKE ? OR e.artist LIKE ? OR e.place LIKE ?)")
+        conditions.append("(e.title ILIKE %s OR e.artist ILIKE %s OR e.place ILIKE %s)")
         pattern = f"%{search}%"
         params += [pattern, pattern, pattern]
 
     category = request.args.get("category", "")
     if category.isdigit():
-        conditions.append("e.category_id = ?")
+        conditions.append("e.category_id = %s")
         params.append(int(category))
 
-    now = now_text()
+    now = almaty_now()
     when = request.args.get("when", "all")
     if when == "upcoming":
-        conditions.append("e.starts_at >= ?")
+        conditions.append("e.starts_at >= %s")
         params.append(now)
         order = "ORDER BY e.starts_at"
     elif when == "past":
-        conditions.append("e.starts_at < ?")
+        conditions.append("e.starts_at < %s")
         params.append(now)
         order = "ORDER BY e.starts_at DESC"
     else:
         # Upcoming events first (the nearest on top), then past ones (the latest on top).
-        # "e.starts_at < ?" is 0 for upcoming and 1 for past events.
+        # "e.starts_at < %s" is 0 for upcoming and 1 for past events.
         order = """
             ORDER BY
-                e.starts_at < ?,
-                CASE WHEN e.starts_at >= ? THEN e.starts_at END,
+                e.starts_at < %s,
+                CASE WHEN e.starts_at >= %s THEN e.starts_at END,
                 e.starts_at DESC
         """
         params += [now, now]
 
-    # Example: SELECT ... WHERE e.category_id = ? AND e.starts_at >= ? ORDER BY e.starts_at
+    # Example: SELECT ... WHERE e.category_id = %s AND e.starts_at >= %s ORDER BY e.starts_at
     sql = EVENT_SELECT
     if conditions:
         sql += "WHERE " + " AND ".join(conditions) + "\n"
@@ -176,7 +175,7 @@ def event_detail(event_id):
         SELECT rev.rating, rev.text, rev.created_at, u.username
         FROM reviews rev
         JOIN users u ON u.id = rev.user_id
-        WHERE rev.event_id = ?
+        WHERE rev.event_id = %s
         ORDER BY rev.created_at DESC
         """,
         (event_id,),
@@ -192,8 +191,7 @@ def event_detail(event_id):
             """
             SELECT status
             FROM registrations
-            WHERE user_id = ?
-              AND event_id = ?
+            WHERE user_id = %s AND event_id = %s
             """,
             (user["id"], event_id),
         ).fetchone()
@@ -214,60 +212,53 @@ def register_for_event(event_id):
         return error("The comment must be shorter than 500 characters.", field="comment")
 
     db = get_db()
-    # IMMEDIATE locks the database for writing until COMMIT, so two people
-    # cannot take the last free place at the same moment
-    db.execute("BEGIN IMMEDIATE")
-    try:
+    # Everything inside "with" is one transaction: COMMIT at the end,
+    # ROLLBACK if anything fails
+    with db.transaction():
+        # FOR UPDATE locks the event row until the end of the transaction,
+        # so two people cannot take the last free place at the same moment
+        db.execute("SELECT id FROM events WHERE id = %s FOR UPDATE", (event_id,))
         event = find_event(event_id)
         if event is None:
-            db.execute("ROLLBACK")
             return error("Event not found.", 404)
-        if event["starts_at"] < now_text():
-            db.execute("ROLLBACK")
+        if event["starts_at"] < almaty_now():
             return error("This event has already taken place.", 409)
 
         old = db.execute(
             """
             SELECT id, status
             FROM registrations
-            WHERE user_id = ?
-              AND event_id = ?
+            WHERE user_id = %s AND event_id = %s
             """,
             (user["id"], event_id),
         ).fetchone()
         if old is not None and old["status"] == "active":
-            db.execute("ROLLBACK")
             return error("You are already registered for this event.", 409)
         if event["seats_left"] <= 0:
-            db.execute("ROLLBACK")
             return error("Sorry, there are no free places left.", 409)
 
         if old is None:
-            cursor = db.execute(
+            new_row = db.execute(
                 """
                 INSERT INTO registrations (user_id, event_id, comment)
-                VALUES (?, ?, ?)
+                VALUES (%s, %s, %s)
+                RETURNING id
                 """,
                 (user["id"], event_id, comment),
-            )
-            registration_id = cursor.lastrowid
+            ).fetchone()
+            registration_id = new_row["id"]
         else:
             # The user cancelled before: use the same row again
             db.execute(
                 """
                 UPDATE registrations
-                SET status = 'active',
-                    comment = ?,
-                    created_at = datetime('now', 'localtime')
-                WHERE id = ?
+                SET status = 'active', comment = %s,
+                    created_at = now() AT TIME ZONE 'Asia/Almaty'
+                WHERE id = %s
                 """,
                 (comment, old["id"]),
             )
             registration_id = old["id"]
-        db.execute("COMMIT")
-    except sqlite3.Error:
-        db.execute("ROLLBACK")
-        raise
 
     return jsonify({"id": registration_id, "event": event["title"]}), 201
 
@@ -290,15 +281,13 @@ def add_review(event_id):
     if len(text) < 5:
         return error("Write at least a few words.", field="text")
 
-    if event["starts_at"] >= now_text():
+    if event["starts_at"] >= almaty_now():
         return error("You can review an event only after it has taken place.", 409)
     visited = get_db().execute(
         """
         SELECT 1
         FROM registrations
-        WHERE user_id = ?
-          AND event_id = ?
-          AND status = 'active'
+        WHERE user_id = %s AND event_id = %s AND status = 'active'
         """,
         (user["id"], event_id),
     ).fetchone()
@@ -309,11 +298,11 @@ def add_review(event_id):
         get_db().execute(
             """
             INSERT INTO reviews (user_id, event_id, rating, text)
-            VALUES (?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s)
             """,
             (user["id"], event_id, rating, text),
         )
-    except sqlite3.IntegrityError:  # UNIQUE (user_id, event_id)
+    except psycopg.errors.UniqueViolation:  # UNIQUE (user_id, event_id)
         return error("You have already reviewed this event.", 409)
     return jsonify({"rating": rating}), 201
 
@@ -344,7 +333,9 @@ def check_new_user(data):
 
 def save_photo(data_url):
     # The browser sends the photo as "data:image/png;base64,....".
-    # Returns (path for the <img>, None) or (None, error message).
+    # The checked text is saved in users.photo and works as <img src>
+    # by itself, so photos are kept in the database and never get lost.
+    # Returns (the data URL, None) or (None, error message).
     match = re.match(r"^data:(image/[a-z]+);base64,(.+)$", data_url or "", re.DOTALL)
     if match is None or match.group(1) not in PHOTO_TYPES:
         return None, "Please choose a PNG, JPG or WEBP image."
@@ -354,16 +345,7 @@ def save_photo(data_url):
         return None, "The photo could not be read."
     if len(content) > MAX_PHOTO_SIZE:
         return None, "The photo must be smaller than 1 MB."
-
-    # A random file name: the user's own file name is never trusted
-    extension = PHOTO_TYPES[match.group(1)]
-    name = f"{uuid.uuid4().hex}.{extension}"
-
-    folder = current_app.config["UPLOAD_DIR"]
-    os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, name), "wb") as file:
-        file.write(content)
-    return f"uploads/{name}", None
+    return data_url, None
 
 
 def user_to_dict(user):
@@ -402,8 +384,7 @@ def register_user():
         """
         SELECT username, email
         FROM users
-        WHERE username = ?
-           OR email = ?
+        WHERE username = %s OR email = %s
         """,
         (data["username"], data["email"]),
     ).fetchone()
@@ -416,10 +397,11 @@ def register_user():
     if photo_error:
         return error(photo_error, field="photo")
 
-    cursor = get_db().execute(
+    new_user = get_db().execute(
         """
         INSERT INTO users (username, email, password_hash, year_of_birth, about, photo)
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (%s, %s, %s, %s, %s, %s)
+        RETURNING id
         """,
         (
             data["username"],
@@ -429,9 +411,9 @@ def register_user():
             data["about"],
             photo,
         ),
-    )
+    ).fetchone()
     session.clear()
-    session["user_id"] = cursor.lastrowid
+    session["user_id"] = new_user["id"]
     return jsonify(user_to_dict(current_user())), 201
 
 
@@ -439,14 +421,7 @@ def register_user():
 def login():
     email = str(request.json.get("email", "")).strip().lower()
     password = str(request.json.get("password", ""))
-    user = get_db().execute(
-        """
-        SELECT *
-        FROM users
-        WHERE email = ?
-        """,
-        (email,),
-    ).fetchone()
+    user = get_db().execute("SELECT * FROM users WHERE email = %s", (email,)).fetchone()
 
     # The answer does not say whether the email or the password was wrong:
     # otherwise anyone could check which emails are registered on the site
@@ -479,19 +454,11 @@ def me():
 def my_registrations():
     rows = get_db().execute(
         """
-        SELECT
-            r.id,
-            r.status,
-            r.comment,
-            r.created_at,
-            e.id AS event_id,
-            e.title,
-            e.starts_at,
-            e.place,
-            e.image
+        SELECT r.id, r.status, r.comment, r.created_at,
+               e.id AS event_id, e.title, e.starts_at, e.place, e.image
         FROM registrations r
         JOIN events e ON e.id = r.event_id
-        WHERE r.user_id = ?
+        WHERE r.user_id = %s
         ORDER BY e.starts_at
         """,
         (current_user()["id"],),
@@ -499,7 +466,7 @@ def my_registrations():
     result = []
     for row in rows:
         registration = dict(row)
-        registration["is_past"] = row["starts_at"] < now_text()
+        registration["is_past"] = row["starts_at"] < almaty_now()
         result.append(registration)
     return jsonify(result)
 
@@ -507,45 +474,38 @@ def my_registrations():
 @app.delete("/api/my/registrations/<int:registration_id>")
 @login_required
 def cancel_registration(registration_id):
-    # "AND user_id = ?" means nobody can cancel another person's registration
+    # "AND user_id = %s" means nobody can cancel another person's registration
     row = get_db().execute(
         """
         SELECT r.id, e.starts_at
         FROM registrations r
         JOIN events e ON e.id = r.event_id
-        WHERE r.id = ?
-          AND r.user_id = ?
-          AND r.status = 'active'
+        WHERE r.id = %s AND r.user_id = %s AND r.status = 'active'
         """,
         (registration_id, current_user()["id"]),
     ).fetchone()
     if row is None:
         return error("Registration not found.", 404)
-    if row["starts_at"] < now_text():
+    if row["starts_at"] < almaty_now():
         return error("A past event cannot be cancelled.", 409)
 
     get_db().execute(
-        """
-        UPDATE registrations
-        SET status = 'cancelled'
-        WHERE id = ?
-        """,
+        "UPDATE registrations SET status = 'cancelled' WHERE id = %s",
         (registration_id,),
     )
     return jsonify({"status": "cancelled"})
-
-
-@app.get("/uploads/<name>")
-def uploaded_photo(name):
-    return send_from_directory(current_app.config["UPLOAD_DIR"], name)
 
 
 app.register_blueprint(admin_bp)
 
 
 def create_db_if_missing():
-    if not os.path.exists(app.config["DATABASE"]):
-        with app.app_context():
+    # The first start on an empty database creates the tables and demo data.
+    # After that the data stays: nothing is deleted on the next start.
+    if not app.config["DATABASE_URL"]:
+        raise RuntimeError("DATABASE_URL is not set. Put it in the .env file (see README).")
+    with app.app_context():
+        if not tables_exist():
             init_db()
 
 
@@ -557,7 +517,7 @@ create_db_if_missing()
 def init_db_command():
     """Create the tables again and add the demo data."""
     init_db()
-    print(f"Database created: {app.config['DATABASE']}")
+    print("Tables created and filled with the demo data.")
 
 
 if __name__ == "__main__":

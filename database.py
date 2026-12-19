@@ -1,8 +1,9 @@
-# Connection to the SQLite database and creation of the demo data.
+# Connection to the PostgreSQL database (Supabase) and creation of the demo data.
 import os
-import sqlite3
 
+import psycopg
 from flask import current_app, g
+from psycopg.rows import dict_row
 from werkzeug.security import generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -11,9 +12,12 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 def get_db():
     # One connection per request, stored in Flask's "g" object
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DATABASE"], isolation_level=None)
-        g.db.row_factory = sqlite3.Row          # rows work like dicts: row["title"]
-        g.db.execute("PRAGMA foreign_keys = ON")  # SQLite checks foreign keys only when asked
+        g.db = psycopg.connect(
+            current_app.config["DATABASE_URL"],
+            autocommit=True,          # each query is saved at once, outside a transaction
+            row_factory=dict_row,     # rows work like dicts: row["title"]
+            prepare_threshold=None,   # the Supabase pooler does not allow prepared statements
+        )
     return g.db
 
 
@@ -25,7 +29,7 @@ def close_db(error=None):
 
 def run_sql_file(db, name):
     with open(os.path.join(BASE_DIR, name), encoding="utf-8") as file:
-        db.executescript(file.read())
+        db.execute(file.read())
 
 
 def init_db():
@@ -65,7 +69,7 @@ def init_db():
         db.execute(
             """
             INSERT INTO users (username, email, password_hash, year_of_birth, about, role)
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """,
             (
                 user["username"],
@@ -79,7 +83,7 @@ def init_db():
 
     # Demo registrations and reviews. Users: 2 = aruzhan, 3 = dias.
     # Events (seed.sql): 1 = The Neighbourhood, 5 = Tyomny Prince, 6 = Dora, 7 = Madk1d.
-    db.executescript("""
+    db.execute("""
         INSERT INTO registrations (user_id, event_id) VALUES
             (2, 5),
             (3, 5),
@@ -92,3 +96,8 @@ def init_db():
             (3, 5, 4, 'Good concert, the hall was a bit crowded.'),
             (2, 6, 5, 'Dora was fantastic, I knew every song.');
     """)
+
+
+def tables_exist():
+    row = get_db().execute("SELECT to_regclass('events') AS name").fetchone()
+    return row["name"] is not None
