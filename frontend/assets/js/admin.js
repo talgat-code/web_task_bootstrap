@@ -1,5 +1,4 @@
-// Admin panel: CRUD for every table described in admin_api.py (TABLES).
-// The forms are built from that description, so one script serves all 5 tables.
+// Admin panel: forms are built from TABLES in backend/admin_api.py
 
 let schema = {};          // the table descriptions from GET /api/admin/schema
 let currentTable = "";
@@ -10,7 +9,6 @@ const message = document.getElementById("adminMessage");
 const formMessage = document.getElementById("formMessage");
 const rowForm = document.getElementById("rowForm");
 
-// Long texts are cut in the table so every row stays one line
 function shortText(value) {
     if (value === null || value === undefined) {
         return "";
@@ -106,7 +104,7 @@ function showRows() {
     }
 }
 
-// One listener for all Edit and Delete buttons of the table
+// Event delegation: one listener for all Edit and Delete buttons
 document.getElementById("tableBody").addEventListener("click", function (event) {
     const button = event.target.closest("button[data-action]");
     if (button === null) {
@@ -139,7 +137,6 @@ async function deleteRow(id) {
 
 // ---------- form ----------
 
-// Makes one input for a column, depending on its type
 async function makeInput(name, column) {
     let input;
     if (column.type === "longtext") {
@@ -155,7 +152,7 @@ async function makeInput(name, column) {
                 input.appendChild(new Option(choice, choice));
             }
         } else {
-            // A foreign key: offer the rows of the other table by name
+            // Foreign key: choose a row of the other table by name
             const rows = await sendRequest(`/api/admin/${column.table}`);
             for (const row of rows) {
                 const label = `${row.id} - ${row[column.label]}`;

@@ -1,6 +1,4 @@
-# Admin panel API: Create, Read, Update, Delete for all 5 tables.
-# Instead of 20 almost equal functions, every table is described once in
-# TABLES, and the four functions below work with any described table.
+# Admin panel API: the same four CRUD routes work for every table described in TABLES.
 import re
 
 import psycopg
@@ -12,9 +10,7 @@ from backend.helpers import admin_required, current_user, error
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
-# Column types: text, longtext, int, datetime, choice, ref (foreign key), password.
-# "required": the form may not leave it empty.
-# A "ref" column shows a list of rows from "table", named by their "label" column.
+# Column types: text, longtext, int, datetime, choice, ref (foreign key), password
 TABLES = {
     "categories": {
         "title": "Categories",
@@ -102,8 +98,7 @@ DATETIME_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
 
 
 def clean_value(name, column, value):
-    # Turns one form value into the right Python type.
-    # Returns (value, None) or (None, error message).
+    # Returns (value, None) or (None, error message)
     if value is None or str(value).strip() == "":
         if column.get("required"):
             return None, f"{name} is required."
@@ -124,7 +119,6 @@ def clean_value(name, column, value):
 
 
 def read_form(table, is_new):
-    # Collects the values of all columns from the JSON body
     values = {}
     for name, column in TABLES[table]["columns"].items():
         if column["type"] == "password":
@@ -144,8 +138,7 @@ def read_form(table, is_new):
 
 
 def save_rows(sql, params):
-    # The database checks UNIQUE, CHECK and FOREIGN KEY rules and
-    # we turn its error into a message the admin can understand
+    # UNIQUE, CHECK and FOREIGN KEY errors become a message for the admin
     try:
         return get_db().execute(sql, params), None
     except psycopg.IntegrityError as problem:
@@ -161,7 +154,6 @@ def check_table(table):
 @admin_bp.get("/schema")
 @admin_required
 def schema():
-    # The admin page builds its forms from this description
     return jsonify(TABLES)
 
 
@@ -191,7 +183,6 @@ def create_row(table):
     if problem:
         return problem
 
-    # For example: INSERT INTO categories (name, description) VALUES (%s, %s) RETURNING id
     columns = ", ".join(values)
     marks = ", ".join(["%s"] * len(values))
     sql = f"INSERT INTO {table} ({columns}) VALUES ({marks}) RETURNING id"
@@ -212,7 +203,6 @@ def update_row(table, row_id):
     if problem:
         return problem
 
-    # For example: UPDATE categories SET name = %s, description = %s WHERE id = %s
     changes = ", ".join(f"{name} = %s" for name in values)
     sql = f"UPDATE {table} SET {changes} WHERE id = %s"
 

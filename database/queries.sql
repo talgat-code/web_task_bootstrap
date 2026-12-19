@@ -1,5 +1,4 @@
--- Campus Events: queries to run in pgAdmin (Query Tool) for the defence.
--- They only read data, except number 8, which ends with ROLLBACK.
+-- Queries for pgAdmin. Only number 8 changes data, and it ends with ROLLBACK.
 
 -- 1. All events with their category, nearest first
 SELECT e.id, e.title, c.name AS category, e.starts_at, e.place, e.price

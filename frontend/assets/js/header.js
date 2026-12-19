@@ -1,5 +1,4 @@
-// Header of every page: shows who is logged in and the Admin link.
-// Other scripts can wait for the account with: const user = await accountReady;
+// Other scripts wait for the account with: const user = await accountReady;
 
 async function loadAccount() {
     const accountLink = document.getElementById("accountLink");

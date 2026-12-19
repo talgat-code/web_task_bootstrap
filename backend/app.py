@@ -1,7 +1,4 @@
-# Campus Events: Flask server.
-# Flask gives the browser the HTML pages from the "frontend" folder.
-# The JavaScript on those pages then asks the /api/... addresses below
-# for data and gets JSON back (AJAX), so pages never reload to show new data.
+# Campus Events: Flask server. Pages come from frontend/, data from the /api routes (JSON).
 import base64
 import os
 import re
@@ -17,8 +14,6 @@ from backend.admin_api import admin_bp
 from backend.database import PROJECT_DIR, close_db, get_db, init_db, tables_exist
 from backend.helpers import current_user, error, login_required
 
-# DATABASE_URL and SECRET_KEY come from the .env file on this computer
-# and from the Environment Variables of the project on Vercel
 load_dotenv()
 
 
@@ -40,7 +35,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.json.sort_keys = False   # keep the column order of admin_api.TABLES in JSON
 app.teardown_appcontext(close_db)
 
-MAX_PHOTO_SIZE = 1024 * 1024  # 1 MB
+MAX_PHOTO_SIZE = 1024 * 1024
 PHOTO_TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
@@ -48,8 +43,7 @@ EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 # ---------- small helpers ----------
 
 def almaty_now():
-    # Kazakhstan is UTC+5. The servers of Vercel and Supabase run in UTC,
-    # so the local time is counted here and not taken from the computer.
+    # Kazakhstan is UTC+5, while Vercel and Supabase run in UTC
     return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=5)
 
 
@@ -59,8 +53,7 @@ def count_words(text):
 
 @app.before_request
 def require_json_for_changes():
-    # Pages from another site cannot send JSON with a cookie without
-    # permission (CORS), so this together with SameSite protects from CSRF
+    # Other sites cannot send JSON with our cookie, so this and SameSite stop CSRF
     if request.path.startswith("/api/") and request.method in ("POST", "PUT", "DELETE"):
         if not request.is_json:
             return error("The request must be JSON.", 415)
@@ -82,8 +75,7 @@ def home():
 
 # ---------- events ----------
 
-# Every event comes with its category name, free places and average rating.
-# Free places are counted by the SQL function get_free_places (database/2_functions.sql).
+# seats_left comes from the SQL function get_free_places (database/2_functions.sql)
 EVENT_SELECT = """
     SELECT
         e.*,
@@ -118,7 +110,6 @@ def list_categories():
 
 @app.get("/api/events")
 def list_events():
-    # Filters from the URL: ?search=joji&category=1&when=upcoming
     conditions = []
     params = []
 
@@ -144,8 +135,7 @@ def list_events():
         params.append(now)
         order = "ORDER BY e.starts_at DESC"
     else:
-        # Upcoming events first (the nearest on top), then past ones (the latest on top).
-        # "e.starts_at < %s" is 0 for upcoming and 1 for past events.
+        # Upcoming first (nearest on top), then past ones (latest on top)
         order = """
             ORDER BY
                 e.starts_at < %s,
@@ -154,7 +144,6 @@ def list_events():
         """
         params += [now, now]
 
-    # Example: SELECT ... WHERE e.category_id = %s AND e.starts_at >= %s ORDER BY e.starts_at
     sql = EVENT_SELECT
     if conditions:
         sql += "WHERE " + " AND ".join(conditions) + "\n"
@@ -183,7 +172,6 @@ def event_detail(event_id):
     ).fetchall()
     event["reviews"] = [dict(review) for review in reviews]
 
-    # What the logged-in user may do on this page
     event["my_status"] = None
     event["my_review"] = False
     user = current_user()
@@ -213,11 +201,8 @@ def register_for_event(event_id):
         return error("The comment must be shorter than 500 characters.", field="comment")
 
     db = get_db()
-    # Everything inside "with" is one transaction: COMMIT at the end,
-    # ROLLBACK if anything fails
     with db.transaction():
-        # FOR UPDATE locks the event row until the end of the transaction,
-        # so two people cannot take the last free place at the same moment
+        # FOR UPDATE locks the event row, so two people cannot take the last place at once
         db.execute("SELECT id FROM events WHERE id = %s FOR UPDATE", (event_id,))
         event = find_event(event_id)
         if event is None:
@@ -311,7 +296,7 @@ def add_review(event_id):
 # ---------- accounts ----------
 
 def check_new_user(data):
-    # Same rules as profile.js. Returns an error response or None.
+    # Same rules as profile.js
     current_year = datetime.now().year
     if len(data["username"]) < 2:
         return error("Username must be at least 2 characters.", field="username")
@@ -333,10 +318,7 @@ def check_new_user(data):
 
 
 def save_photo(data_url):
-    # The browser sends the photo as "data:image/png;base64,....".
-    # The checked text is saved in users.photo and works as <img src>
-    # by itself, so photos are kept in the database and never get lost.
-    # Returns (the data URL, None) or (None, error message).
+    # The data URL itself is saved in users.photo and works as <img src>
     match = re.match(r"^data:(image/[a-z]+);base64,(.+)$", data_url or "", re.DOTALL)
     if match is None or match.group(1) not in PHOTO_TYPES:
         return None, "Please choose a PNG, JPG or WEBP image."
@@ -350,7 +332,6 @@ def save_photo(data_url):
 
 
 def user_to_dict(user):
-    # Everything about the user except the password hash
     return {
         "id": user["id"],
         "username": user["username"],
@@ -424,8 +405,7 @@ def login():
     password = str(request.json.get("password", ""))
     user = get_db().execute("SELECT * FROM users WHERE email = %s", (email,)).fetchone()
 
-    # The answer does not say whether the email or the password was wrong:
-    # otherwise anyone could check which emails are registered on the site
+    # One message for both cases, so nobody can check which emails are registered
     if user is None or not check_password_hash(user["password_hash"], password):
         return error("Wrong email or password.", 401)
 
@@ -475,7 +455,7 @@ def my_registrations():
 @app.delete("/api/my/registrations/<int:registration_id>")
 @login_required
 def cancel_registration(registration_id):
-    # "AND user_id = %s" means nobody can cancel another person's registration
+    # user_id in WHERE: nobody can cancel another person's registration
     row = get_db().execute(
         """
         SELECT r.id, e.starts_at
@@ -501,8 +481,7 @@ app.register_blueprint(admin_bp)
 
 
 def create_db_if_missing():
-    # The first start on an empty database creates the tables and demo data.
-    # After that the data stays: nothing is deleted on the next start.
+    # Only an empty database gets the tables and demo data
     if not app.config["DATABASE_URL"]:
         raise RuntimeError("DATABASE_URL is not set. Put it in the .env file (see README).")
     with app.app_context():
@@ -510,7 +489,6 @@ def create_db_if_missing():
             init_db()
 
 
-# Runs on every start of the server: "python app.py" and on Vercel
 create_db_if_missing()
 
 

@@ -1,4 +1,3 @@
-// Events page: loads the events from the database and filters them
 const searchInput = document.getElementById("search");
 const categorySelect = document.getElementById("category");
 const whenSelect = document.getElementById("when");
@@ -20,7 +19,6 @@ function makeEventCard(event) {
     card.querySelector(".event-price").textContent = formatPrice(event.price);
     card.querySelector(".event-link").href = `event-details.html?id=${event.id}`;
 
-    // The date on the picture: "25" and "Jul"
     const day = event.starts_at.split(" ")[0];
     const date = new Date(`${day}T00:00`);
     const month = date.toLocaleDateString("en-GB", { month: "short" });
@@ -100,7 +98,7 @@ async function loadCategories() {
     }
 }
 
-// Wait 300 ms after the last key press, so we do not ask the server on every letter
+// Wait 300 ms after typing instead of a request on every letter
 let searchTimer = null;
 searchInput.addEventListener("input", function () {
     clearTimeout(searchTimer);

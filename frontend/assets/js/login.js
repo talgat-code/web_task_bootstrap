@@ -1,4 +1,3 @@
-// Login page: sends email and password to POST /api/auth/login
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 
@@ -19,8 +18,7 @@ loginForm.addEventListener("submit", async function (event) {
         return;
     }
 
-    // Go back to the page that sent the user here, for example register.html?event=2.
-    // Only our own pages are allowed, never a link to another site.
+    // Back to the page that sent the user here; only our own pages, never another site
     const next = new URLSearchParams(location.search).get("next") || "";
     if (/^[a-z-]+\.html(\?[a-z0-9=&]*)?$/.test(next)) {
         location.href = next;

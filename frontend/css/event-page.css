@@ -1,7 +1,4 @@
-/* Event details page: written by hand, without Bootstrap.
-   Uses CSS variables, Flexbox (header, actions, reviews), Grid (hero, facts,
-   extras) and media queries (mobile first: one column, more from 768px).
-   The colours repeat the Bootstrap green theme of the other pages. */
+/* Event page without Bootstrap: Flexbox, Grid and media queries (mobile first) */
 
 :root {
     --green: #198754;
@@ -25,7 +22,7 @@ body {
     margin: 0;
     min-height: 100vh;
     display: flex;
-    flex-direction: column;   /* footer stays at the bottom */
+    flex-direction: column;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     line-height: 1.5;
     color: var(--text);
@@ -179,7 +176,6 @@ input:focus-visible {
     gap: 1.5rem;
     margin-bottom: 1.5rem;
     padding: 1.5rem;
-    /* The stage photo with the dark brand green on top, so white text reads well */
     background: linear-gradient(110deg, rgba(10, 54, 34, 0.95) 35%, rgba(10, 54, 34, 0.4)),
                 url("../assets/images/bg-spotlight.jpg") center 65% / cover;
     border-radius: 0.5rem;
@@ -281,7 +277,6 @@ input:focus-visible {
     color: var(--white);
 }
 
-/* On the dark green hero the main button is the warm yellow of the site */
 .event-hero .button {
     background-color: var(--warm-border);
     border-color: var(--warm-border);
@@ -478,7 +473,7 @@ input:focus-visible {
 }
 
 .footer-bottom {
-    grid-column: 1 / -1;                 /* the last line goes over all columns */
+    grid-column: 1 / -1;
     padding-top: 1rem;
     border-top: 1px solid #a3cfbb;
 }

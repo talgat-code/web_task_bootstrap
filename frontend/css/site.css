@@ -1,20 +1,16 @@
-/* Small additions to Bootstrap that are used on every Bootstrap page:
-   photo banners, event cards, the footer. The colours are the same
-   green and cream as in the Bootstrap classes the pages already use. */
+/* Additions to Bootstrap used on every page: photo banners, event cards, footer */
 
 :root {
     --brand-green: #198754;
     --brand-green-dark: #0a3622;
     --brand-cream: #fff8e1;
-    --banner-shade: rgba(10, 54, 34, 0.92);      /* dark green over the photos */
+    --banner-shade: rgba(10, 54, 34, 0.92);
     --banner-shade-light: rgba(10, 54, 34, 0.25);
 }
 
 /* ---------- page banners with a background photo ---------- */
 
-/* The photos are dark, so a green gradient goes on top of them:
-   strong on the left where the text is, light on the right where
-   the guitar is. This way the photo is seen and the text is readable. */
+/* Green gradient: strong under the text on the left, light over the photo on the right */
 .page-banner {
     position: relative;
     padding: 3rem 2rem;
@@ -45,7 +41,6 @@
                       url("../assets/images/bg-acoustic.jpg");
 }
 
-/* Small label above a banner title, e.g. "Almaty · Season 2027" */
 .banner-label {
     display: inline-block;
     margin-bottom: 0.75rem;
@@ -65,7 +60,6 @@
     padding-bottom: 0.6rem;
 }
 
-/* A short green line under the title */
 .section-title::after {
     content: "";
     position: absolute;
@@ -95,7 +89,6 @@
     transform: scale(1.04);
 }
 
-/* Date on top of the event picture: big day number and short month */
 .date-chip {
     position: absolute;
     top: 0.75rem;
@@ -130,7 +123,6 @@
     z-index: 2;
 }
 
-/* A past event: the picture is grey, the event is still shown */
 .is-past img {
     filter: grayscale(0.8);
 }

@@ -1,7 +1,4 @@
-// Every request to our Flask API goes through sendRequest().
-// It turns the answer into an object or throws an Error with a clear text.
-//   sendRequest("/api/events")                         -> GET
-//   sendRequest("/api/auth/login", "POST", {email, password})
+// Every request to our API goes through sendRequest()
 async function sendRequest(url, method = "GET", data = null) {
     const options = { method: method, headers: { "Accept": "application/json" } };
 
@@ -34,7 +31,6 @@ async function sendRequest(url, method = "GET", data = null) {
     return result;
 }
 
-// Shows a Bootstrap alert inside a container
 function showAlert(container, text, type) {
     container.textContent = "";
     const alert = document.createElement("div");
@@ -44,7 +40,6 @@ function showAlert(container, text, type) {
     container.appendChild(alert);
 }
 
-// Puts text into the element with this id
 function setText(id, text) {
     document.getElementById(id).textContent = text;
 }

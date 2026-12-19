@@ -1,5 +1,4 @@
--- Step 4 of 4: demo data.
--- Passwords are stored only as hashes made by Python (werkzeug):
+-- Demo data. Passwords are werkzeug hashes of:
 --   admin@campus.kz   / admin12345
 --   aruzhan@campus.kz / student12345
 --   dias@campus.kz    / student12345
