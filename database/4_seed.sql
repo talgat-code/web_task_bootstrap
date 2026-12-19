@@ -1,5 +1,8 @@
--- Demo content. Users are created in database.py, because their
--- passwords must be hashed with Python first.
+-- Step 4 of 4: demo data.
+-- Passwords are stored only as hashes made by Python (werkzeug):
+--   admin@campus.kz   / admin12345
+--   aruzhan@campus.kz / student12345
+--   dias@campus.kz    / student12345
 
 INSERT INTO categories (name, description) VALUES
     ('Concerts', 'Live music on campus and in Almaty'),
@@ -73,3 +76,28 @@ INSERT INTO events (category_id, title, artist, description, programme, starts_a
 08:50 - Group run or walk',
  '2026-10-07 08:30', 90, 'Main Gate, Almaty Campus', NULL, 0, 0, 100,
  'assets/images/almaty-marathon.jpg');
+
+INSERT INTO users (username, email, password_hash, year_of_birth, about, role) VALUES
+    ('admin', 'admin@campus.kz',
+     'scrypt:32768:8:1$pzH2G51KLA8tPFNW$e8e6ac81666118de0db40834b62cf0b3cce1f1d5b233f86f061dbebe6a87cf31a29ae6379217d3e67559692e6999fe48229537c9859fd00ca73b49821622612e',
+     2000, 'Site administrator.', 'admin'),
+    ('aruzhan', 'aruzhan@campus.kz',
+     'scrypt:32768:8:1$PS4XVc0klKm4JXVM$6cc9e28b9f67b499d78a0d493086325da56342b1368db773f4f113e09a6d4d9a1e4d96be4d854698a00beea75c4f433ec8ce276625b700315e0e102b4ecb56cc',
+     2004, 'Second-year student, loves live music.', 'user'),
+    ('dias', 'dias@campus.kz',
+     'scrypt:32768:8:1$PS4XVc0klKm4JXVM$6cc9e28b9f67b499d78a0d493086325da56342b1368db773f4f113e09a6d4d9a1e4d96be4d854698a00beea75c4f433ec8ce276625b700315e0e102b4ecb56cc',
+     2003, 'Plays basketball for the campus team.', 'user');
+
+-- Users: 1 = admin, 2 = aruzhan, 3 = dias.
+-- Events: 1 = The Neighbourhood, 5 = Tyomny Prince, 6 = Dora, 7 = Madk1d.
+INSERT INTO registrations (user_id, event_id) VALUES
+    (2, 5),
+    (3, 5),
+    (2, 6),
+    (3, 7),
+    (2, 1);
+
+INSERT INTO reviews (user_id, event_id, rating, text) VALUES
+    (2, 5, 5, 'Amazing light show and great sound.'),
+    (3, 5, 4, 'Good concert, the hall was a bit crowded.'),
+    (2, 6, 5, 'Dora was fantastic, I knew every song.');

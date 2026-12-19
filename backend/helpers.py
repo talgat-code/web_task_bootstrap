@@ -3,7 +3,7 @@ from functools import wraps
 
 from flask import jsonify, session
 
-from database import get_db
+from backend.database import get_db
 
 
 def error(message, status=400, field=None):
