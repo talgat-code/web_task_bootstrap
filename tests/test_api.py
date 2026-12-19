@@ -1,14 +1,11 @@
-# API tests. Run from the project folder:  python -m unittest -v
-# Every test creates all tables again with the demo data, so the tests need
-# their own PostgreSQL database, set in TEST_DATABASE_URL (see README).
-# Never point it to the real Supabase database: the tests delete everything.
+# API tests: python -m unittest
+# Every test recreates all tables, so TEST_DATABASE_URL must be a separate empty database.
 import os
 import sys
 import unittest
 
 from dotenv import load_dotenv
 
-# Lets Python find app.py, which is one folder up from this file
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
@@ -19,14 +16,13 @@ if not TEST_DATABASE_URL:
 if TEST_DATABASE_URL == os.environ.get("DATABASE_URL"):
     sys.exit("TEST_DATABASE_URL must not be the real database: the tests delete all data.")
 
-# backend/app.py connects to DATABASE_URL, so the tests swap it before importing it
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
 from backend.app import app  # noqa: E402
 from backend.database import init_db  # noqa: E402
 
 
-# A 1x1 PNG picture, written as a data URL (the way the browser sends it)
+# A 1x1 PNG, sent as a data URL like the browser does
 TINY_PNG = (
     "data:image/png;base64,"
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8"
@@ -34,7 +30,7 @@ TINY_PNG = (
 )
 ABOUT_30_WORDS = " ".join(["word"] * 30)
 
-# Event ids from seed.sql
+# Event ids from database/4_seed.sql
 UPCOMING_EVENT = 1   # The Neighbourhood, July 2027
 PAST_EVENT = 5       # Tyomny Prince, September 2026
 DORA_EVENT = 6       # past, dias was not registered
@@ -254,7 +250,7 @@ class RegistrationTests(ApiTestCase):
     def test_cannot_cancel_other_users_registration(self):
         self.login_as_dias()
 
-        # Registration 5 belongs to aruzhan (see database.py)
+        # Registration 5 belongs to aruzhan (database/4_seed.sql)
         response = self.client.delete("/api/my/registrations/5", json={})
 
         self.assertEqual(response.status_code, 404)
@@ -323,22 +319,18 @@ class AdminTests(ApiTestCase):
 
         for table, form in forms.items():
             with self.subTest(table=table):
-                # Create
                 created = self.client.post(f"/api/admin/{table}", json=form)
                 self.assertEqual(created.status_code, 201, created.json)
                 row_id = created.json["id"]
                 row_url = f"/api/admin/{table}/{row_id}"
 
-                # Read
                 rows = self.client.get(f"/api/admin/{table}").json
                 ids = [row["id"] for row in rows]
                 self.assertIn(row_id, ids)
 
-                # Update
                 updated = self.client.put(row_url, json=form)
                 self.assertEqual(updated.status_code, 200)
 
-                # Delete
                 deleted = self.client.delete(row_url, json={})
                 self.assertEqual(deleted.status_code, 200)
 

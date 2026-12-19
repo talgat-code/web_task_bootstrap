@@ -1,6 +1,4 @@
-// Profile page.
-// Guest: sign-up form, checked with JavaScript, then sent to POST /api/auth/register.
-// Logged-in user: profile card and "My events" with a Cancel button.
+// Profile page: sign-up form for a guest, profile and "My events" for a user
 
 const form = document.getElementById("signUpForm");
 const FIELDS = [
@@ -86,8 +84,7 @@ function hidePhotoPreview() {
     document.getElementById("photoPreview").classList.add("d-none");
 }
 
-// FileReader turns the chosen file into a "data:image/...;base64,..." text,
-// which can be shown in <img> and sent to the server inside JSON
+// FileReader gives a data URL: it works in <img> and can be sent inside JSON
 document.getElementById("photo").addEventListener("change", function () {
     const input = document.getElementById("photo");
     hidePhotoPreview();
@@ -150,7 +147,6 @@ form.addEventListener("submit", async function (event) {
     try {
         await sendRequest("/api/auth/register", "POST", data);
     } catch (error) {
-        // The server found a problem: show it under the right field
         if (FIELDS.includes(error.field)) {
             setError(error.field, error.message);
         } else {
@@ -239,8 +235,7 @@ async function loadRegistrations() {
     }
 }
 
-// One listener for all Cancel buttons (event delegation),
-// so it also works for cards that are created later
+// Event delegation: also works for cards created later
 document.getElementById("registrationList").addEventListener("click", async function (event) {
     const button = event.target.closest(".registration-cancel");
     if (button === null) {

@@ -1,16 +1,4 @@
--- Campus Events database (PostgreSQL on Supabase)
--- Step 1 of 4: the 5 tables and their indexes.
--- Run the files in order: 1_tables, 2_functions, 3_security, 4_seed.
--- 5 tables: categories, users, events, registrations, reviews
---
--- Relations:
---   categories 1 : N events
---   users      1 : N registrations,  events 1 : N registrations
---   users      1 : N reviews,        events 1 : N reviews
---   users and events are N : M through registrations
---
--- Free places are NOT stored: the function get_free_places() counts
--- capacity minus active registrations, so the number is never out of date.
+-- Run in order: 1_tables, 2_functions, 3_security, 4_seed (pgAdmin Query Tool or flask init-db)
 
 DROP TABLE IF EXISTS reviews CASCADE;
 DROP TABLE IF EXISTS registrations CASCADE;

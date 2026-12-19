@@ -1,10 +1,5 @@
-// Home page: the "Campus Day / Concert Season" design switcher,
-// the numbers under the hero and the next event.
-//
-// The switcher changes colours, fonts, the background photo, sizes and texts
-// of this page. Layout, logo, menu and green buttons stay the same, so the
-// site keeps its look. Colours, fonts, sizes and photos are in css/home.css
-// (they depend on body[data-look]); here we change that attribute and the texts.
+// Design switcher: body[data-look] changes colours, fonts, photo and sizes (css/home.css),
+// this script changes the texts. Layout and green buttons stay, so the site keeps its look.
 
 const LOOKS = {
     day: {
@@ -44,8 +39,7 @@ function applyLook(name) {
     loadNextEvent(look.category);
 }
 
-// If the user clicks the switcher quickly, an older answer can arrive
-// after a newer one. Each request gets a number; old answers are ignored.
+// A newer click can finish first, so answers to old requests are ignored
 let lastRequest = 0;
 
 async function loadNextEvent(category) {
@@ -84,7 +78,6 @@ async function loadNextEvent(category) {
     box.classList.remove("d-none");
 }
 
-// Three numbers under the hero, counted from the upcoming events
 async function loadStats() {
     let events;
     try {

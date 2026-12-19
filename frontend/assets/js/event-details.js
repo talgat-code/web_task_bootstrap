@@ -1,6 +1,4 @@
 // Event page: event-details.html?id=1
-// Shows the event from our database, the weather (Open-Meteo API),
-// songs of the artist (iTunes Search API) and the reviews.
 
 const eventId = new URLSearchParams(location.search).get("id");
 const pageMessage = document.getElementById("pageMessage");
@@ -86,7 +84,6 @@ function showCountdown(event) {
     countdown.classList.remove("hidden");
 }
 
-// "★★★★☆ 4.5 (2 reviews)", or nothing if there are no reviews yet
 function showRating(event) {
     if (event.rating === null) {
         setText("eventRating", "");
@@ -113,7 +110,6 @@ function showProgramme(event) {
     }
 }
 
-// The Register button depends on the date, free places and the user
 function showRegisterState(event) {
     const button = document.getElementById("registerButton");
     const status = document.getElementById("registerStatus");
@@ -241,8 +237,7 @@ document.getElementById("reviewForm").addEventListener("submit", async function 
 
 // ---------- public API 1: Open-Meteo weather ----------
 
-// The free forecast covers only the next 16 days. For an event in that
-// window we show its own day; otherwise the weather in Almaty right now.
+// The free forecast covers only 16 days; later events get the weather right now
 async function loadWeather(event) {
     const box = document.getElementById("weather");
     const eventDay = event.starts_at.slice(0, 10);

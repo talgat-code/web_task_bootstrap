@@ -1,4 +1,3 @@
-# Helpers used by both app.py and admin_api.py
 from functools import wraps
 
 from flask import jsonify, session
@@ -7,8 +6,7 @@ from backend.database import get_db
 
 
 def error(message, status=400, field=None):
-    # Optional "field": the name of the input that has the problem,
-    # so the page can show the text under that input
+    # "field": the input that shows the message under it
     data = {"error": message}
     if field:
         data["field"] = field

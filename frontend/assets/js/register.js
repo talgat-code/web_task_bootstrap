@@ -1,4 +1,3 @@
-// Event registration page: register.html or register.html?event=2
 const eventForm = document.getElementById("eventForm");
 const eventSelect = document.getElementById("event");
 const formMessage = document.getElementById("formMessage");

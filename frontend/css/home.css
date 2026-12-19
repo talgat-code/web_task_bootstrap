@@ -1,13 +1,9 @@
-/* Home page and its design switcher (see assets/js/home.js).
-   body[data-look="day"]     - Campus Day: the normal green design
-   body[data-look="concert"] - Concert Season: warm stage colours, serif
-                               headings, bigger title, the spotlight photo.
-   Both looks are light. Logo, menu, layout and green buttons stay the same,
-   so the site keeps its identity. The differences are CSS variables. */
+/* Design switcher: body[data-look="day"] is Campus Day, "concert" is Concert Season.
+   Only the CSS variables change, so layout and green buttons stay the same. */
 
 body {
-    --look-accent: #0a3622;                    /* titles, numbers */
-    --look-accent-soft: #d1e7dd;               /* step circles */
+    --look-accent: #0a3622;
+    --look-accent-soft: #d1e7dd;
     --look-page-bg: #e9ecef;
     --look-heading-font: inherit;
     --look-hero-size: 3rem;
@@ -45,7 +41,6 @@ main .text-success-emphasis {
     background-color: var(--look-accent);
 }
 
-/* The switcher button of the chosen design looks pressed */
 .btn-outline-success[aria-pressed="true"] {
     background-color: var(--bs-success);
     color: #fff;

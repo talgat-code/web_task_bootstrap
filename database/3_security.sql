@@ -1,7 +1,5 @@
--- Step 3 of 4: security.
--- Supabase also opens the tables to the internet through its own REST API.
--- Row level security with no rules closes that door: only our Flask server,
--- which connects as the owner of the tables, can read and change the data.
+-- RLS with no rules closes the tables to Supabase's public REST API.
+-- Our server connects as the owner of the tables, so it is not affected.
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE events ENABLE ROW LEVEL SECURITY;
