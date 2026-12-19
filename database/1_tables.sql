@@ -1,5 +1,31 @@
--- Run in order: 1_tables, 2_functions, 3_security, 4_seed (pgAdmin Query Tool or flask init-db)
+-- Run order: 1 of 4 (1_tables -> 2_functions -> 3_security -> 4_seed); queries.sql and structure.sql can run any time after step 4
+-- ======================================================================
+-- Campus Events schema (PostgreSQL on Supabase)
+-- Run in the pgAdmin Query Tool, or all four files at once with:
+--     flask --app app init-db
+--
+-- ER model of the 5 tables
+-- ----------------------------------------------------------------------
+-- Entities:          categories, events, users, registrations, reviews
+-- Keys:              every table has an identity primary key "id";
+--                    natural unique keys: categories.name,
+--                    users.username, users.email
+-- 1:N relationships: categories -> events, users -> registrations,
+--                    events -> registrations, users -> reviews,
+--                    events -> reviews
+-- M:N relationships: users -- events through registrations (who goes)
+--                    and through reviews (who rated what).
+--                    UNIQUE (user_id, event_id) keeps one row per pair.
+-- Derived values (computed, NOT stored):
+--                    free places = capacity - active registrations
+--                    (function get_free_places in 2_functions.sql),
+--                    event rating = AVG(reviews.rating)
+-- Delete rules:      a category with events cannot be deleted (RESTRICT);
+--                    deleting a user or event deletes its registrations
+--                    and reviews (CASCADE)
+-- ======================================================================
 
+-- Start from a clean state (CASCADE also removes dependent foreign keys)
 DROP TABLE IF EXISTS reviews CASCADE;
 DROP TABLE IF EXISTS registrations CASCADE;
 DROP TABLE IF EXISTS events CASCADE;
@@ -63,6 +89,7 @@ CREATE TABLE reviews (
     UNIQUE (user_id, event_id)
 );
 
+-- Indexes for the columns the site filters and joins on most
 CREATE INDEX idx_events_starts_at ON events (starts_at);
 CREATE INDEX idx_registrations_event ON registrations (event_id);
 CREATE INDEX idx_reviews_event ON reviews (event_id);
