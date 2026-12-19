@@ -38,7 +38,11 @@ Run the tests. They need their own empty PostgreSQL database in
 python -m unittest
 ```
 
-`queries.sql` has example queries to run in pgAdmin.
+### pgAdmin
+
+The same database can be filled by hand: in pgAdmin open Query Tool and run
+`database/1_tables.sql`, `2_functions.sql`, `3_security.sql`, `4_seed.sql` in this order.
+`database/queries.sql` has example queries.
 
 ### Vercel
 
@@ -69,16 +73,21 @@ In the Vercel project: Settings → Environment Variables → add `DATABASE_URL`
 ## Project structure
 
 ```
-app.py          routes of the site and the JSON API
-admin_api.py    admin panel API (one set of routes for all tables)
-database.py     connection to PostgreSQL, creating the tables
-helpers.py      error answers, current user, login/admin checks
-schema.sql      tables, indexes, function get_free_places
-seed.sql        demo events and categories
-queries.sql     example queries for pgAdmin
-static/         HTML pages, CSS, JavaScript, images
-vercel.json     settings for the Vercel hosting
-tests/          unit tests of the API
+app.py                  entry point: Vercel and "python app.py" start the site here
+backend/
+    app.py              routes of the site and the JSON API
+    admin_api.py        admin panel API (one set of routes for all tables)
+    database.py         connection to PostgreSQL, runs the SQL files
+    helpers.py          error answers, current user, login/admin checks
+frontend/               HTML pages, CSS, JavaScript, images
+database/               all SQL, run in this order (also from pgAdmin):
+    1_tables.sql        5 tables, constraints, indexes
+    2_functions.sql     function get_free_places
+    3_security.sql      row level security for Supabase
+    4_seed.sql          demo categories, events, users, registrations, reviews
+    queries.sql         example queries for pgAdmin
+tests/                  unit tests of the API
+vercel.json             settings for the Vercel hosting
 ```
 
 ## Database

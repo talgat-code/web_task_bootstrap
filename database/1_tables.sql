@@ -1,4 +1,6 @@
 -- Campus Events database (PostgreSQL on Supabase)
+-- Step 1 of 4: the 5 tables and their indexes.
+-- Run the files in order: 1_tables, 2_functions, 3_security, 4_seed.
 -- 5 tables: categories, users, events, registrations, reviews
 --
 -- Relations:
@@ -76,24 +78,3 @@ CREATE TABLE reviews (
 CREATE INDEX idx_events_starts_at ON events (starts_at);
 CREATE INDEX idx_registrations_event ON registrations (event_id);
 CREATE INDEX idx_reviews_event ON reviews (event_id);
-
--- Free places of one event: capacity minus active registrations
-CREATE OR REPLACE FUNCTION get_free_places(p_event_id INTEGER)
-RETURNS INTEGER
-LANGUAGE sql
-AS $$
-    SELECT e.capacity - COUNT(r.id)::INTEGER
-    FROM events e
-    LEFT JOIN registrations r ON r.event_id = e.id AND r.status = 'active'
-    WHERE e.id = p_event_id
-    GROUP BY e.capacity;
-$$;
-
--- Supabase also opens the tables to the internet through its own REST API.
--- Row level security with no rules closes that door: only our Flask server,
--- which connects as the owner of the tables, can read and change the data.
-ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE registrations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;

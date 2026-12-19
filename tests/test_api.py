@@ -19,11 +19,11 @@ if not TEST_DATABASE_URL:
 if TEST_DATABASE_URL == os.environ.get("DATABASE_URL"):
     sys.exit("TEST_DATABASE_URL must not be the real database: the tests delete all data.")
 
-# app.py connects to DATABASE_URL, so the tests swap it before importing it
+# backend/app.py connects to DATABASE_URL, so the tests swap it before importing it
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
-from app import app  # noqa: E402
-from database import init_db  # noqa: E402
+from backend.app import app  # noqa: E402
+from backend.database import init_db  # noqa: E402
 
 
 # A 1x1 PNG picture, written as a data URL (the way the browser sends it)

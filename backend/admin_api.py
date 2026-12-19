@@ -7,8 +7,8 @@ import psycopg
 from flask import Blueprint, jsonify, request
 from werkzeug.security import generate_password_hash
 
-from database import get_db
-from helpers import admin_required, current_user, error
+from backend.database import get_db
+from backend.helpers import admin_required, current_user, error
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
