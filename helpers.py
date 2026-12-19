@@ -19,12 +19,7 @@ def current_user():
     user_id = session.get("user_id")
     if user_id is None:
         return None
-    sql = """
-        SELECT *
-        FROM users
-        WHERE id = ?
-    """
-    return get_db().execute(sql, (user_id,)).fetchone()
+    return get_db().execute("SELECT * FROM users WHERE id = %s", (user_id,)).fetchone()
 
 
 def login_required(view):

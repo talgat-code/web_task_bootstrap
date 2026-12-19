@@ -9,28 +9,41 @@ data through the admin panel.
 
 - **Frontend:** HTML, Bootstrap 5.3, JavaScript (fetch / AJAX), own CSS on the event page
 - **Backend:** Python 3 + Flask
-- **Database:** SQLite (5 tables)
+- **Database:** PostgreSQL on Supabase (5 tables, 1 SQL function)
 - **Public APIs:** Open-Meteo (weather in Almaty), iTunes Search (songs of the artist)
 
 ## How to run
+
+1. Copy `.env.example` to `.env` and put the Supabase connection string in
+   `DATABASE_URL` (Supabase: Connect → Direct → Transaction pooler).
+2. Install and start:
 
 ```
 pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000. On the first start `python app.py` creates
-`campus_events.db` with demo data. To reset the database:
+Open http://127.0.0.1:5000. If the database is empty, the first start creates
+the tables and the demo data. After that the data is kept. To delete everything
+and start again with the demo data:
 
 ```
 flask --app app init-db
 ```
 
-Run the tests:
+Run the tests. They need their own empty PostgreSQL database in
+`TEST_DATABASE_URL`, because every test deletes all tables:
 
 ```
 python -m unittest
 ```
+
+`queries.sql` has example queries to run in pgAdmin.
+
+### Vercel
+
+In the Vercel project: Settings → Environment Variables → add `DATABASE_URL`
+(the same Supabase string) and `SECRET_KEY` (any long random text), then redeploy.
 
 ### Demo accounts
 
@@ -58,12 +71,12 @@ python -m unittest
 ```
 app.py          routes of the site and the JSON API
 admin_api.py    admin panel API (one set of routes for all tables)
-database.py     connection to SQLite, creating the database
+database.py     connection to PostgreSQL, creating the tables
 helpers.py      error answers, current user, login/admin checks
-schema.sql      tables
+schema.sql      tables, indexes, function get_free_places
 seed.sql        demo events and categories
+queries.sql     example queries for pgAdmin
 static/         HTML pages, CSS, JavaScript, images
-uploads/        photos of the users (created by the server)
 vercel.json     settings for the Vercel hosting
 tests/          unit tests of the API
 ```

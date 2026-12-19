@@ -2,8 +2,8 @@
 # Instead of 20 almost equal functions, every table is described once in
 # TABLES, and the four functions below work with any described table.
 import re
-import sqlite3
 
+import psycopg
 from flask import Blueprint, jsonify, request
 from werkzeug.security import generate_password_hash
 
@@ -148,7 +148,7 @@ def save_rows(sql, params):
     # we turn its error into a message the admin can understand
     try:
         return get_db().execute(sql, params), None
-    except sqlite3.IntegrityError as problem:
+    except psycopg.IntegrityError as problem:
         return None, error(f"The database refused this: {problem}", 409)
 
 
@@ -191,15 +191,15 @@ def create_row(table):
     if problem:
         return problem
 
-    # For example: INSERT INTO categories (name, description) VALUES (?, ?)
+    # For example: INSERT INTO categories (name, description) VALUES (%s, %s) RETURNING id
     columns = ", ".join(values)
-    marks = ", ".join(["?"] * len(values))
-    sql = f"INSERT INTO {table} ({columns}) VALUES ({marks})"
+    marks = ", ".join(["%s"] * len(values))
+    sql = f"INSERT INTO {table} ({columns}) VALUES ({marks}) RETURNING id"
 
     cursor, problem = save_rows(sql, list(values.values()))
     if problem:
         return problem
-    return jsonify({"id": cursor.lastrowid}), 201
+    return jsonify({"id": cursor.fetchone()["id"]}), 201
 
 
 @admin_bp.put("/<table>/<int:row_id>")
@@ -212,9 +212,9 @@ def update_row(table, row_id):
     if problem:
         return problem
 
-    # For example: UPDATE categories SET name = ?, description = ? WHERE id = ?
-    changes = ", ".join(f"{name} = ?" for name in values)
-    sql = f"UPDATE {table} SET {changes} WHERE id = ?"
+    # For example: UPDATE categories SET name = %s, description = %s WHERE id = %s
+    changes = ", ".join(f"{name} = %s" for name in values)
+    sql = f"UPDATE {table} SET {changes} WHERE id = %s"
 
     cursor, problem = save_rows(sql, list(values.values()) + [row_id])
     if problem:
@@ -233,7 +233,7 @@ def delete_row(table, row_id):
     if table == "users" and row_id == current_user()["id"]:
         return error("You cannot delete your own account.", 409)
 
-    cursor, problem = save_rows(f"DELETE FROM {table} WHERE id = ?", [row_id])
+    cursor, problem = save_rows(f"DELETE FROM {table} WHERE id = %s", [row_id])
     if problem:
         return problem
     if cursor.rowcount == 0:

@@ -1,13 +1,26 @@
 # API tests. Run from the project folder:  python -m unittest -v
-# Every test gets a fresh copy of the demo database in a temporary folder.
+# Every test creates all tables again with the demo data, so the tests need
+# their own PostgreSQL database, set in TEST_DATABASE_URL (see README).
+# Never point it to the real Supabase database: the tests delete everything.
 import os
 import sys
-import tempfile
 import unittest
+
+from dotenv import load_dotenv
 
 # Lets Python find app.py, which is one folder up from this file
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
+
+load_dotenv(os.path.join(PROJECT_DIR, ".env"))
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
+if not TEST_DATABASE_URL:
+    sys.exit("Set TEST_DATABASE_URL to an empty test database first (see README).")
+if TEST_DATABASE_URL == os.environ.get("DATABASE_URL"):
+    sys.exit("TEST_DATABASE_URL must not be the real database: the tests delete all data.")
+
+# app.py connects to DATABASE_URL, so the tests swap it before importing it
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
 from app import app  # noqa: E402
 from database import init_db  # noqa: E402
@@ -63,17 +76,10 @@ def new_user_form(**changes):
 
 class ApiTestCase(unittest.TestCase):
     def setUp(self):
-        self.folder = tempfile.TemporaryDirectory()
-        app.config["DATABASE"] = os.path.join(self.folder.name, "test.db")
-        app.config["UPLOAD_DIR"] = self.folder.name
         app.config["TESTING"] = True
-
         with app.app_context():
             init_db()
         self.client = app.test_client()
-
-    def tearDown(self):
-        self.folder.cleanup()
 
     def login(self, email, password):
         return self.client.post("/api/auth/login", json={"email": email, "password": password})
@@ -139,7 +145,7 @@ class AccountTests(ApiTestCase):
         response = self.client.post("/api/auth/register", json=new_user_form())
 
         self.assertEqual(response.status_code, 201)
-        self.assertTrue(response.json["photo"].startswith("uploads/"))
+        self.assertEqual(response.json["photo"], TINY_PNG)
 
         me = self.client.get("/api/auth/me").json
         self.assertTrue(me["logged_in"])
