@@ -1,12 +1,22 @@
--- Demo data. Passwords are werkzeug hashes of:
---   admin@campus.kz   / admin12345
---   aruzhan@campus.kz / student12345
---   dias@campus.kz    / student12345
+-- Run order: 4 of 4 (1_tables -> 2_functions -> 3_security -> 4_seed); queries.sql and structure.sql can run any time after step 4
+-- ======================================================================
+-- Demo data: real artists, invented students and activity.
+-- Safe to re-run: the tables are emptied first.
+-- Passwords are stored as werkzeug hashes. Demo logins:
+--     admin@campus.kz   / admin12345
+--     aruzhan@campus.kz / student12345
+--     dias@campus.kz    / student12345
+-- ======================================================================
 
+-- RESTART IDENTITY starts the ids from 1 again, so the ids below are known
+TRUNCATE reviews, registrations, events, users, categories RESTART IDENTITY CASCADE;
+
+-- categories: 2 rows
 INSERT INTO categories (name, description) VALUES
     ('Concerts', 'Live music on campus and in Almaty'),
     ('Sports', 'Games, runs and active days for students');
 
+-- events: 8 rows (4 upcoming, 4 past)
 INSERT INTO events (category_id, title, artist, description, programme, starts_at, duration,
                     place, address, price, age_limit, capacity, image) VALUES
 (1, 'The Neighbourhood', 'The Neighbourhood',
@@ -76,6 +86,7 @@ INSERT INTO events (category_id, title, artist, description, programme, starts_a
  '2026-10-07 08:30', 90, 'Main Gate, Almaty Campus', NULL, 0, 0, 100,
  'assets/images/almaty-marathon.jpg');
 
+-- users: 3 rows (1 admin, 2 students)
 INSERT INTO users (username, email, password_hash, year_of_birth, about, role) VALUES
     ('admin', 'admin@campus.kz',
      'scrypt:32768:8:1$pzH2G51KLA8tPFNW$e8e6ac81666118de0db40834b62cf0b3cce1f1d5b233f86f061dbebe6a87cf31a29ae6379217d3e67559692e6999fe48229537c9859fd00ca73b49821622612e',
@@ -87,6 +98,7 @@ INSERT INTO users (username, email, password_hash, year_of_birth, about, role) V
      'scrypt:32768:8:1$PS4XVc0klKm4JXVM$6cc9e28b9f67b499d78a0d493086325da56342b1368db773f4f113e09a6d4d9a1e4d96be4d854698a00beea75c4f433ec8ce276625b700315e0e102b4ecb56cc',
      2003, 'Plays basketball for the campus team.', 'user');
 
+-- registrations: 5 rows
 -- Users: 1 = admin, 2 = aruzhan, 3 = dias.
 -- Events: 1 = The Neighbourhood, 5 = Tyomny Prince, 6 = Dora, 7 = Madk1d.
 INSERT INTO registrations (user_id, event_id) VALUES
@@ -96,6 +108,7 @@ INSERT INTO registrations (user_id, event_id) VALUES
     (3, 7),
     (2, 1);
 
+-- reviews: 3 rows (only past events can be reviewed)
 INSERT INTO reviews (user_id, event_id, rating, text) VALUES
     (2, 5, 5, 'Amazing light show and great sound.'),
     (3, 5, 4, 'Good concert, the hall was a bit crowded.'),
