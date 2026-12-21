@@ -1,9 +1,3 @@
--- Run order: any time after step 4 (1_tables -> 2_functions -> 3_security -> 4_seed)
--- ======================================================================
--- Database structure report (read-only): columns, keys and checks of
--- our 5 tables, taken from PostgreSQL's own catalog information_schema.
--- ======================================================================
-
 -- (a) Columns: type, NULL allowed or not, default value
 SELECT table_name,
        column_name,

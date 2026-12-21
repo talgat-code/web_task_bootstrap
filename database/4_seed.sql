@@ -1,13 +1,3 @@
--- Run order: 4 of 4 (1_tables -> 2_functions -> 3_security -> 4_seed); queries.sql and structure.sql can run any time after step 4
--- ======================================================================
--- Demo data: real artists, invented students and activity.
--- Safe to re-run: the tables are emptied first.
--- Passwords are stored as werkzeug hashes. Demo logins:
---     admin@campus.kz   / admin12345
---     aruzhan@campus.kz / student12345
---     dias@campus.kz    / student12345
--- ======================================================================
-
 -- RESTART IDENTITY starts the ids from 1 again, so the ids below are known
 TRUNCATE reviews, registrations, events, users, categories RESTART IDENTITY CASCADE;
 

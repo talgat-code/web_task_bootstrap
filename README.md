@@ -14,40 +14,14 @@ data through the admin panel.
 
 ## How to run
 
-1. Copy `.env.example` to `.env` and put the Supabase connection string in
-   `DATABASE_URL` (Supabase: Connect → Direct → Transaction pooler).
-2. Install and start:
+Copy `.env.example` to `.env`, fill in the values, then:
 
 ```
 pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000. If the database is empty, the first start creates
-the tables and the demo data. After that the data is kept. To delete everything
-and start again with the demo data:
-
-```
-flask --app app init-db
-```
-
-Run the tests. They need their own empty PostgreSQL database in
-`TEST_DATABASE_URL`, because every test deletes all tables:
-
-```
-python -m unittest
-```
-
-### pgAdmin
-
-The same database can be filled by hand: in pgAdmin open Query Tool and run
-`database/1_tables.sql`, `2_functions.sql`, `3_security.sql`, `4_seed.sql` in this order.
-`database/queries.sql` has example queries.
-
-### Vercel
-
-In the Vercel project: Settings → Environment Variables → add `DATABASE_URL`
-(the same Supabase string) and `SECRET_KEY` (any long random text), then redeploy.
+Tests (they need a separate empty database): `python -m unittest`
 
 ### Demo accounts
 
@@ -80,7 +54,7 @@ backend/
     database.py         connection to PostgreSQL, runs the SQL files
     helpers.py          error answers, current user, login/admin checks
 frontend/               HTML pages, CSS, JavaScript, images
-database/               all SQL, run in this order (also from pgAdmin):
+database/               all SQL
     1_tables.sql        5 tables, constraints, indexes
     2_functions.sql     function get_free_places
     3_security.sql      row level security for Supabase
